@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analisis Hasil Ulangan</title>
+<style>
+:root{--navy:#14243a;--blue:#2457a6;--gold:#e8b84b;--bg:#f3f6fb;--ink:#17263c;--muted:#718096;--line:#e5eaf1;--green:#16845b;--red:#c34b4b}
+*{box-sizing:border-box}body{margin:0;font:14px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--ink)}
+button,input,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:10px 14px;font-weight:650}
+.app{display:flex;min-height:100vh}.side{width:248px;background:var(--navy);color:#fff;padding:24px 16px;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;z-index:3}
+.brand{display:flex;gap:11px;align-items:center;padding:0 10px 28px}.logo{width:40px;height:40px;border-radius:12px;background:var(--gold);color:var(--navy);display:grid;place-items:center;font-size:20px;font-weight:900}.brand b{font-size:15px;display:block}.brand small{color:#aebbd0}
+.navlabel{font-size:10px;letter-spacing:1.5px;color:#8393aa;padding:12px 12px 7px}.nav button{display:flex;width:100%;text-align:left;gap:12px;align-items:center;background:transparent;color:#bdc9d9;margin:3px 0;padding:11px 12px;border-radius:9px}.nav button.active,.nav button:hover{background:#263a55;color:#fff}.nav .ico{width:20px;text-align:center}.sidefoot{margin-top:auto;color:#8797ad;font-size:11px;padding:15px 10px;border-top:1px solid #304158}
+.main{margin-left:248px;width:calc(100% - 248px);padding:28px 34px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:25px}.eyebrow{color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.4px;text-transform:uppercase}.top h1{font-size:26px;margin:4px 0 0;letter-spacing:-.6px}.topright{display:flex;gap:9px;align-items:center}.badge{background:#fff;border:1px solid var(--line);border-radius:20px;padding:8px 12px;color:#526176;font-size:12px}
+.btn-primary{background:var(--blue);color:white}.btn-gold{background:var(--gold);color:var(--navy)}.btn-light{background:white;color:var(--ink);border:1px solid var(--line)}.btn-danger{background:#fff0f0;color:var(--red)}.btn-small{padding:7px 10px;font-size:12px}
+.view{display:none}.view.active{display:block}.hero{background:linear-gradient(115deg,#172d49,#28538c);color:white;border-radius:18px;padding:26px 28px;display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;overflow:hidden;position:relative}.hero:after{content:"";position:absolute;width:230px;height:230px;border:35px solid #ffffff10;border-radius:50%;right:9%;top:-110px}.hero h2{font-size:22px;margin:4px 0 6px}.hero p{color:#d5dfed;margin:0}.hero .btn-gold{position:relative;z-index:1}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}.card,.panel{background:#fff;border:1px solid var(--line);border-radius:15px;padding:18px}.statlabel{font-size:12px;color:var(--muted)}.statnum{font-size:27px;font-weight:800;margin:5px 0}.statnote{font-size:11px;color:var(--muted)}.panel{margin-bottom:18px}.panelhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px}.panel h3{font-size:15px;margin:0}.muted{color:var(--muted)}.empty{text-align:center;padding:45px 20px;color:var(--muted)}.empty .big{font-size:34px;margin-bottom:8px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.field label{display:block;font-size:12px;font-weight:700;color:#536176;margin-bottom:5px}.field input,.field select{width:100%;border:1px solid #dce3ed;border-radius:9px;padding:10px 11px;background:#fff;outline:none}.field input:focus,.field select:focus{border-color:#6b91ce;box-shadow:0 0 0 3px #2457a612}.field.full{grid-column:1/-1}.sectiontitle{font-size:13px;font-weight:800;color:var(--blue);margin:20px 0 10px;padding-bottom:8px;border-bottom:1px solid var(--line)}
+.tablewrap{overflow:auto;border:1px solid var(--line);border-radius:11px}table{width:100%;border-collapse:collapse;min-width:650px}th{background:#f6f8fb;color:#64748b;font-size:11px;text-align:left;text-transform:uppercase;letter-spacing:.4px;padding:11px 12px;white-space:nowrap}td{padding:10px 12px;border-top:1px solid #edf0f5;font-size:13px}td input,td select{border:1px solid #e1e6ee;border-radius:7px;padding:7px;width:100%;min-width:75px}tr:hover td{background:#fbfcfe}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}.pill{font-size:11px;padding:4px 8px;border-radius:20px;background:#edf4ff;color:#2857a0;font-weight:700}.good{background:#e8f7f0;color:#14734e}.warn{background:#fff5df;color:#946311}.bad{background:#fff0f0;color:#b53c3c}
+.examitem{display:flex;align-items:center;justify-content:space-between;gap:15px;padding:14px 0;border-top:1px solid var(--line)}.examitem:first-child{border-top:0}.examitem h4{margin:0 0 4px;font-size:14px}.examitem p{margin:0;color:var(--muted);font-size:12px}
+.bar{height:9px;background:#edf1f6;border-radius:20px;overflow:hidden}.bar span{display:block;height:100%;background:var(--blue);border-radius:20px}.notice{background:#fff8e9;border:1px solid #f5dfac;padding:12px 14px;border-radius:10px;color:#765717;font-size:12px;margin:12px 0}
+@media(max-width:900px){.side{width:70px;padding:18px 8px}.brand{padding:0 6px 24px}.brand div:last-child,.navlabel,.nav button span:not(.ico),.sidefoot{display:none}.nav button{justify-content:center}.main{margin-left:70px;width:calc(100% - 70px);padding:22px 18px}.cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){.main{padding:18px 12px 40px}.top{align-items:flex-start;gap:10px}.top h1{font-size:21px}.topright .badge{display:none}.hero{display:block;padding:21px}.hero .btn-gold{margin-top:15px}.grid2,.formgrid{grid-template-columns:1fr}.cards{gap:9px}.card{padding:13px}.statnum{font-size:22px}}
+@media print{.side,.topright,.actions,.toolbar,.no-print{display:none!important}.main{margin:0;width:100%;padding:0}.view{display:none!important}#view-report{display:block!important}.panel,.card{break-inside:avoid;box-shadow:none}.tablewrap{overflow:visible}table{min-width:0;font-size:10px}td,th{padding:5px}.report-title{display:block!important}}
+</style>
+
+<style>
+.nav-group{margin-top:4px}.nav-parent{display:flex!important;align-items:center;width:100%;background:#263a55!important;color:#fff!important}.nav-parent .chevron{margin-left:auto;transition:transform .2s}.nav-parent[aria-expanded="false"] .chevron{transform:rotate(-90deg)}
+.nav-submenu{padding:3px 0 5px 13px}.nav-submenu button{font-size:12px;padding:10px 9px;margin:2px 0;color:#bdc9d9}.nav-submenu button.active{background:#314966;color:#fff}.subdot{width:17px;text-align:center;color:#e8b84b}
+.wizard-progress{display:flex;align-items:center;gap:10px;padding:15px 18px;background:#f7f9fc;border:1px solid var(--line);border-radius:12px;margin-bottom:18px}.wizard-progress i{height:2px;background:#dce3ed;flex:1}.wizard-step-indicator{display:flex;align-items:center;gap:8px;color:#8793a4;font-size:12px;font-weight:700;white-space:nowrap}.wizard-step-indicator b{width:27px;height:27px;border-radius:50%;display:grid;place-items:center;background:#e6ebf2;color:#64748b}.wizard-step-indicator.active{color:var(--blue)}.wizard-step-indicator.active b,.wizard-step-indicator.done b{background:var(--blue);color:#fff}.wizard-step{display:none}.wizard-step.active{display:block}.wizard-actions{display:flex;align-items:center;gap:10px;justify-content:flex-end;margin:16px 0 22px}.wizard-actions span{margin-right:auto;color:var(--muted);font-size:12px}
+.report-tabs{display:flex;gap:7px;flex-wrap:wrap;background:#fff;border:1px solid var(--line);padding:8px;border-radius:12px;margin-bottom:15px}.report-tab{background:transparent;color:#66758a;border:0;padding:9px 13px;border-radius:8px}.report-tab.active{background:#eaf1fc;color:var(--blue)}.report-tab-panel{display:none}.report-tab-panel.active{display:block}
+@media(max-width:600px){.wizard-progress{gap:5px;padding:10px}.wizard-step-indicator{font-size:10px;gap:4px}.wizard-step-indicator b{width:23px;height:23px}.wizard-actions{flex-wrap:wrap}.wizard-actions span{width:100%;order:-1}}
+@media print{.report-tabs,.wizard-progress,.wizard-actions{display:none!important}.report-tab-panel{display:block!important}}
+</style>
+
+<style id="clay-theme">
+/* CLAY theme: warm, soft surfaces with tactile raised controls */
+:root{
+ --navy:#765044;--blue:#b86f56;--gold:#e8b98e;--bg:#f2e9df;
+ --ink:#59463d;--muted:#947f72;--line:#e8d9ca;--green:#6f987d;--red:#bd7168;
+ --clay-shadow:7px 7px 16px rgba(126,91,69,.13),-7px -7px 16px rgba(255,250,244,.92);
+ --clay-inset:inset 3px 3px 7px rgba(126,91,69,.12),inset -3px -3px 7px rgba(255,250,244,.9);
+}
+body{background:linear-gradient(145deg,#f5eee6 0%,#eee1d4 100%);color:var(--ink)}
+.side{background:linear-gradient(160deg,#8d6252,#70483f);box-shadow:8px 0 24px rgba(94,61,49,.16)}
+.logo{background:#e9bd98;color:#69473d;box-shadow:3px 3px 8px #593a3338,-3px -3px 8px #ffffff22}
+.brand small{color:#e8d1c2}
+.navlabel{color:#d4b6a4}
+.nav button{color:#f0ddd0;border-radius:13px;transition:background .18s,transform .18s,box-shadow .18s}
+.nav button.active,.nav button:hover,.nav-parent{background:rgba(255,231,211,.17)!important;color:#fff!important;box-shadow:inset 2px 2px 5px rgba(71,43,34,.2),inset -2px -2px 5px rgba(255,255,255,.08)}
+.nav-submenu button.active{background:rgba(255,235,219,.22)!important}
+.subdot{color:#f0c39e}
+.sidefoot{color:#dfc3b2;border-color:#ffffff24}
+.main{color:var(--ink)}
+.eyebrow{color:#ae6952}
+.top h1{color:#5f473d}
+.badge,.card,.panel,.report-tabs,.wizard-progress{
+ background:#f5eee7;border:1px solid rgba(255,255,255,.8);
+ box-shadow:var(--clay-shadow);border-radius:18px
+}
+.badge{color:#806b5e}
+.hero{background:linear-gradient(130deg,#a96c57,#c58b70 60%,#d5a987);border:1px solid #f4d8c4;box-shadow:9px 10px 22px rgba(130,83,62,.2),-5px -5px 14px rgba(255,255,255,.6);border-radius:23px}
+.hero:after{border-color:#ffffff20}
+.hero p{color:#f8e9df}
+.card,.panel{color:var(--ink)}
+.statlabel,.statnote,.muted{color:var(--muted)}
+.field label{color:#80695d}
+.field input,.field select,td input,td select{
+ background:#f3eae1;border:1px solid #e5d4c4;color:#59463d;border-radius:12px;
+ box-shadow:var(--clay-inset)
+}
+.field input:focus,.field select:focus,td input:focus,td select:focus{
+ border-color:#c58b70;box-shadow:inset 2px 2px 4px #b58b7430,0 0 0 3px #c58b7026;outline:none
+}
+button{border-radius:13px;transition:transform .16s,box-shadow .16s,filter .16s}
+button:active{transform:translateY(1px);filter:brightness(.98)}
+.btn-primary{background:linear-gradient(145deg,#c18168,#a9614e);color:#fff;box-shadow:4px 5px 10px #87534235,-3px -3px 8px #ffffff55}
+.btn-gold{background:linear-gradient(145deg,#f0cba8,#dfad82);color:#65483c;box-shadow:4px 5px 10px #87534228,-3px -3px 8px #ffffff70}
+.btn-light{background:#f5eee7;color:#6c5549;border:1px solid #eadbce;box-shadow:4px 4px 9px #96745c22,-3px -3px 8px #ffffffa8}
+.btn-danger{background:#f6e3df;color:#a95650;box-shadow:3px 3px 8px #a65f5220,-3px -3px 8px #ffffffa0}
+.sectiontitle{color:#a96750;border-color:#e6d5c7}
+.tablewrap{border:1px solid #e5d5c7;border-radius:15px;box-shadow:var(--clay-inset);overflow:auto}
+th{background:#eadbcf;color:#80685b}
+td{border-color:#eadfd5}
+tr:hover td{background:#f8f1ea}
+.wizard-progress{background:#f3e9df}
+.wizard-step-indicator{color:#a58e7f}
+.wizard-step-indicator b{background:#e6d8cb;color:#806b5d;box-shadow:var(--clay-inset)}
+.wizard-step-indicator.active{color:#a96750}
+.wizard-step-indicator.active b,.wizard-step-indicator.done b{background:#b8755d;color:#fff;box-shadow:3px 3px 7px #8b584333,-2px -2px 6px #ffffff55}
+.report-tab{color:#8c7668}
+.report-tab.active{background:#ead8c9;color:#9f604c;box-shadow:var(--clay-inset)}
+.pill{background:#ead9cb;color:#98634e}
+.pill.good{background:#dce9dd;color:#557d62}
+.pill.warn{background:#f5e8ce;color:#98713b}
+.pill.bad{background:#f2deda;color:#a95e57}
+.bar{background:#e6d9ce}
+.bar span{background:linear-gradient(90deg,#b8755d,#d5a17d)}
+.notice{background:#f6ead7;border-color:#ead2aa;color:#80623d;border-radius:14px;box-shadow:3px 3px 8px #96745c18}
+.empty{color:#9b8678}
+input[type=file]{color:#80695d}
+@media(max-width:900px){.side{box-shadow:5px 0 16px rgba(94,61,49,.13)}}
+@media print{
+ body{background:#fff;color:#222}
+ .side{background:#765044!important;box-shadow:none}
+ .card,.panel,.badge,.hero,.wizard-progress,.report-tabs{box-shadow:none}
+ .main{background:#fff}
+}
+</style>
+
+
+<style id="clay-nav-highlight-fix">
+/* Parent menu is a toggle, not a selected page. Only the current view is highlighted. */
+.nav .nav-parent{background:transparent!important;color:#f0ddd0!important;box-shadow:none!important}
+.nav .nav-parent:hover,.nav .nav-parent[aria-expanded="true"]{background:rgba(255,231,211,.12)!important;color:#fff!important;box-shadow:inset 2px 2px 5px rgba(71,43,34,.16)!important}
+.nav button[data-view].active{background:rgba(255,231,211,.22)!important;color:#fff!important;box-shadow:inset 2px 2px 5px rgba(71,43,34,.2),inset -2px -2px 5px rgba(255,255,255,.08)!important}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+ <div class="brand"><div class="logo">∑</div><div><b>Analisis Ulangan</b><small>Academic Assessment</small></div></div>
+ <div class="navlabel">MENU UTAMA</div>
+ <nav class="nav">
+  <button class="active" data-view="dashboard"><span class="ico">▦</span><span>Dashboard</span></button>
+  <div class="nav-group">
+   <button type="button" class="nav-parent" id="analysis-menu-toggle" aria-expanded="false" onclick="toggleAnalysisMenu()"><span class="ico">▤</span><span>Analisis Ujian</span><span class="chevron">⌄</span></button>
+   <div class="nav-submenu" id="analysis-submenu" style="display:none">
+    <button data-view="exams"><span class="subdot">▤</span><span>Daftar Ujian</span></button>
+    <button data-view="report"><span class="subdot">◫</span><span>Hasil Analisis</span></button>
+   </div>
+  </div>
+  <div class="nav-group"><button data-view="settings"><span class="ico">⚙</span><span>Pengaturan</span></button></div>
+ </nav>
+ <div class="sidefoot">Versi 4.0 · Tema CLAY · Penyimpanan lokal<br>Data tersimpan di perangkat ini</div>
+</aside>
+<main class="main">
+ <header class="top"><div><div class="eyebrow">Ruang kerja guru</div><h1 id="page-title">Dashboard</h1></div><div class="topright"><span class="badge">● Mode lokal aktif</span></div></header>
+ <section id="view-dashboard" class="view active">
+  <div class="hero"><div><div class="eyebrow" style="color:#f4cf78">Pusat analisis evaluasi</div><h2>Analisis hasil ulangan lebih mudah.</h2><p>Kelola ujian, nilai peserta, dan kualitas butir soal dalam satu tempat.</p></div><button class="btn-gold" onclick="newExam()">Mulai Analisis　→</button></div>
+  <div class="cards" id="stats"></div>
+  <div class="panel"><div class="panelhead"><h3>Riwayat ujian terbaru</h3><div class="toolbar"><button class="btn-light btn-small" onclick="showView('exams')">Lihat semua</button></div></div><div id="recent"></div></div>
+  <div class="panel" id="cloud-panel"><div class="panelhead"><h3>Penyimpanan cloud (Supabase)</h3><span class="pill" id="cloud-status">Belum masuk</span></div><p class="muted">Masuk dengan email untuk mengakses ujian pribadi dari perangkat lain. Data lokal tetap tersimpan di perangkat ini.</p><div class="toolbar"><input id="cloud-email" type="email" placeholder="Alamat email" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:220px"><button class="btn-primary" onclick="cloudSignIn()">Kirim tautan masuk</button><button class="btn-light" onclick="cloudSignOut()">Keluar</button></div><div class="toolbar" style="margin-top:12px"><button class="btn-light" onclick="cloudUploadLocal()">Kirim ujian lokal ke cloud</button><button class="btn-light" onclick="cloudDownload()">Ambil ujian dari cloud</button></div><div id="cloud-message" class="muted" style="margin-top:8px;font-size:12px"></div></div><div class="notice">💡 Data tetap disimpan di browser ini. Gunakan backup JSON secara berkala.</div>
+ </section>
+ <section id="view-exams" class="view">
+  <div class="panel"><div class="panelhead"><div><h3>Daftar dan riwayat ujian</h3><div class="muted" style="font-size:12px">Buka, edit, atau hapus analisis yang tersimpan.</div></div><button class="btn-primary" onclick="newExam()">＋ Buat ujian</button></div><div id="exam-list"></div></div>
+ </section>
+ <section id="view-editor" class="view">
+  <div class="panel"><div class="panelhead"><div><h3 id="editor-title">Identitas dan pengaturan ujian</h3><div class="muted" style="font-size:12px">Lengkapi informasi ujian dan konfigurasi butir soal.</div></div><span class="pill">LANGKAH 1–3</span></div>
+   <input type="hidden" id="exam-id">
+   <div class="wizard-progress" id="wizard-progress">
+    <div class="wizard-step-indicator active" data-step="1"><b>1</b><span>Identitas</span></div><i></i>
+    <div class="wizard-step-indicator" data-step="2"><b>2</b><span>Pengaturan Soal</span></div><i></i>
+    <div class="wizard-step-indicator" data-step="3"><b>3</b><span>Kunci & Kompetensi</span></div><i></i><div class="wizard-step-indicator" data-step="4"><b>4</b><span>Data Peserta</span></div><i></i><div class="wizard-step-indicator" data-step="5"><b>5</b><span>Pengisian Nilai</span></div>
+   </div>
+   <div class="wizard-step active" data-wizard-step="1">
+   <div class="sectiontitle">A. Identitas ujian</div>
+   <div class="formgrid">
+    <div class="field"><label>Satuan pendidikan</label><input id="school" placeholder="Nama sekolah"></div><div class="field"><label>Mata pelajaran</label><select id="subject" onchange="toggleCustomField('subject')"><option value="">Pilih mata pelajaran</option><optgroup label="Kurikulum Merdeka – Umum"><option>Pendidikan Agama Islam dan Budi Pekerti</option><option>Pendidikan Pancasila</option><option>Bahasa Indonesia</option><option>Matematika</option><option>IPAS</option><option>Ilmu Pengetahuan Alam (IPA)</option><option>Ilmu Pengetahuan Sosial (IPS)</option><option>Bahasa Inggris</option><option>Pendidikan Jasmani, Olahraga, dan Kesehatan (PJOK)</option><option>Seni Musik</option><option>Seni Rupa</option><option>Seni Tari</option><option>Seni Teater</option><option>Prakarya</option><option>Informatika</option><option>Sejarah</option><option>Ekonomi</option><option>Geografi</option><option>Sosiologi</option><option>Antropologi</option><option>Fisika</option><option>Kimia</option><option>Biologi</option><option>Bahasa dan Sastra Indonesia</option><option>Bahasa dan Sastra Inggris</option><option>Muatan Lokal</option></optgroup><optgroup label="Madrasah – Kementerian Agama"><option>Al-Qur'an Hadis</option><option>Akidah Akhlak</option><option>Fikih</option><option>Sejarah Kebudayaan Islam (SKI)</option><option>Bahasa Arab</option></optgroup><option value="__other__">Lainnya (isi manual)</option></select><input id="subjectOther" placeholder="Tulis nama mata pelajaran" style="display:none;margin-top:7px" aria-label="Mata pelajaran lainnya"></div>
+    <div class="field"><label>Kelas / Program</label><input id="className" placeholder="Contoh: VII A"></div><div class="field"><label>Nama tes</label><input id="testName" placeholder="Contoh: Ulangan Harian 1"></div>
+    <div class="field"><label>Pokok bahasan / materi</label><input id="topic" placeholder="Materi yang diujikan"></div><div class="field"><label>Nama guru</label><input id="teacher" placeholder="Nama guru"></div>
+    <div class="field"><label>NIP (opsional)</label><input id="nip" placeholder="NIP"></div><div class="field"><label>Semester</label><select id="semester"><option value="">Pilih semester</option><option>Ganjil</option><option>Genap</option></select></div>
+    <div class="field"><label>Tahun pelajaran</label><select id="year" onchange="toggleCustomField('year')"><option value="">Pilih tahun pelajaran</option><option>2024/2025</option><option>2025/2026</option><option>2026/2027</option><option>2027/2028</option><option>2028/2029</option><option>2029/2030</option><option>2030/2031</option><option>2031/2032</option><option>2032/2033</option><option>2033/2034</option><option>2034/2035</option><option>2035/2036</option><option value="__other__">Lainnya (isi manual)</option></select><input id="yearOther" placeholder="Contoh: 2036/2037" style="display:none;margin-top:7px" aria-label="Tahun pelajaran lainnya"></div><div class="field"><label>Tanggal tes</label><input id="testDate" type="date"></div>
+    <div class="field"><label>Skala nilai</label><select id="scale"><option value="100">0–100</option><option value="10">0–10</option><option value="4">0–4</option></select></div><div class="field"><label>KKM / batas ketuntasan</label><input id="kkm" type="number" min="0" value="75"></div>
+   </div>
+   </div><div class="wizard-step" data-wizard-step="2"><div class="sectiontitle">B. Jenis soal dan bobot nilai</div>
+   <div class="notice">Bobot setiap jenis soal digunakan untuk menghitung nilai akhir. Total bobot akan dinormalisasi otomatis apabila jumlahnya bukan 100%.</div>
+   <div class="tablewrap"><table><thead><tr><th>Jenis soal</th><th>Jumlah butir</th><th>Bobot (%)</th><th>Skor maksimal per butir</th></tr></thead><tbody id="type-config"></tbody></table></div>
+   <div class="sectiontitle">C. Pengaturan pilihan ganda</div>
+   <div class="formgrid"><div class="field"><label>Jumlah opsi jawaban</label><select id="options"><option>2</option><option>3</option><option selected>4</option><option>5</option></select></div><div class="field"><label>Skor jawaban benar</label><input id="correctScore" type="number" value="1" step="0.1"></div><div class="field"><label>Skor jawaban salah / kosong</label><input id="wrongScore" type="number" value="0" step="0.1"></div></div>
+  </div>
+  <div class="wizard-actions no-print"><button class="btn-light" id="wizard-prev" onclick="wizardPrev()" disabled>← Sebelumnya</button><span id="wizard-step-label">Langkah 1 dari 5</span><button class="btn-primary" id="wizard-next" onclick="wizardNext()">Selanjutnya →</button><button class="btn-light" onclick="showView('exams')">Batal</button></div>
+  <div class="panel wizard-step" data-wizard-step="3" id="key-panel"><div class="panelhead"><div><h3>D. Kunci jawaban dan kompetensi</h3><div class="muted" style="font-size:12px">Atur kunci jawaban, skor maksimal, dan kompetensi setiap butir.</div></div><span class="pill">LANGKAH 3</span></div><div id="key-area"></div></div>
+   <div class="panel wizard-step" data-wizard-step="4" id="input-panel"><div class="panelhead"><div><h3>E. Data peserta</h3><div class="muted" style="font-size:12px">Isi nama dan jenis kelamin peserta. Gunakan template Excel/CSV untuk mengisi daftar secara massal.</div></div><span class="pill">LANGKAH 4</span></div><div class="toolbar"><button class="btn-primary btn-small" onclick="downloadStudentTemplate()">↓ Unduh Template</button><button class="btn-primary btn-small" onclick="$('import-students-file').click()">↑ Import Nama (Excel/CSV)</button><input id="import-students-file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden onchange="previewStudentImport(this.files[0]).catch(e=>{alert('Gagal membaca file: '+e.message);this.value=''})"><button class="btn-light btn-small" onclick="addStudent()">＋ Tambah peserta</button><button class="btn-light btn-small" onclick="addStudentsBulk()">＋ Tambah 10 baris</button><span class="muted" style="font-size:12px">Nama peserta minimal diisi agar masuk perhitungan.</span></div><div id="students-area" style="margin-top:12px"></div></div>
+   <div class="panel wizard-step" data-wizard-step="5" id="score-panel"><div class="panelhead"><div><h3>F. Pengisian nilai</h3><div class="muted" style="font-size:12px">Tekan tombol pada setiap peserta untuk mengisi respons dan nilai sesuai jenis serta jumlah soal yang telah diatur.</div></div><span class="pill">LANGKAH 5</span></div><div id="scores-area" style="margin-top:12px"></div><div class="actions"><button class="btn-primary" onclick="saveAll()">Simpan data & hitung analisis</button><button class="btn-light" onclick="showView('report')">Lihat hasil analisis →</button></div></div>
+  </div>
+ </section>
+ <section id="view-report" class="view">
+  <div class="toolbar no-print" style="justify-content:space-between;margin-bottom:15px"><div class="field" style="min-width:240px"><label>Pilih ujian</label><select id="report-select" onchange="selectReport(this.value)"></select></div><div class="toolbar"><button class="btn-light" onclick="exportExcel()">↓ Unduh Excel</button><button class="btn-primary" onclick="printReport()">↓ Cetak / PDF</button></div></div>
+  <div id="report-tabs" class="report-tabs no-print" style="display:none"></div><div id="report-content"><div class="empty"><div class="big">◫</div><b>Belum ada hasil analisis</b><p>Buat ujian dan masukkan data peserta terlebih dahulu.</p><button class="btn-primary" onclick="newExam()">Buat analisis baru</button></div></div>
+ </section>
+ <section id="view-settings" class="view">
+  <div class="panel">
+   <div class="panelhead"><div><h3>Backup data</h3><div class="muted" style="font-size:12px">Simpan salinan seluruh data ujian ke dalam file JSON.</div></div><span class="pill">KEAMANAN DATA</span></div>
+   <p class="muted">Unduh file backup secara berkala, terutama sebelum memperbarui aplikasi atau mengganti perangkat. File ini berisi data ujian dan peserta yang tersimpan di browser.</p>
+   <div class="actions"><button class="btn-primary" onclick="backup()">↓ Unduh Backup Sekarang</button></div>
+  </div>
+  <div class="panel">
+   <div class="panelhead"><div><h3>Restore / Pulihkan data</h3><div class="muted" style="font-size:12px">Masukkan kembali data dari file backup yang pernah dibuat.</div></div><span class="pill">PEMULIHAN</span></div>
+   <p class="muted">Pilih file <b>Backup-Analisis-Ulangan.json</b> dari perangkat Anda. Data dari file backup akan digabungkan ke penyimpanan aplikasi; data yang sudah ada tidak otomatis dihapus.</p>
+   <div class="notice">⚠️ Pastikan file backup berasal dari aplikasi Analisis Ulangan. Sebaiknya unduh backup terbaru terlebih dahulu sebelum melakukan pemulihan.</div>
+   <div class="actions"><button class="btn-gold" onclick="$('restore-file').click()">↑ Pilih File Backup</button><input id="restore-file" type="file" accept=".json,application/json" hidden onchange="restore(this.files[0]).catch(e=>alert('Gagal memulihkan backup: '+e.message))"></div>
+  </div>
+  <div class="notice">🔒 <b>Penyimpanan lokal:</b> data utama tetap tersimpan di browser/perangkat ini. File backup yang diunduh perlu disimpan di tempat aman agar dapat digunakan kembali jika data browser terhapus atau Anda berpindah perangkat.</div>
+ </section>
+</main></div>
+
+<div id="import-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="import-title" onclick="if(event.target===this)closeStudentImport()">
+ <div class="modal-box">
+  <div class="modal-head"><div><div class="eyebrow">Import daftar peserta</div><h3 id="import-title" style="margin:4px 0 0">Pratinjau nama peserta</h3><div id="import-summary" class="muted" style="font-size:12px"></div></div><button class="btn-light" onclick="closeStudentImport()" aria-label="Tutup">✕</button></div>
+  <div id="import-notice" class="notice"></div><div id="import-preview" class="tablewrap" style="max-height:42vh;overflow:auto"></div>
+  <div class="actions" style="justify-content:flex-end"><button class="btn-light" onclick="closeStudentImport()">Batal</button><button id="import-confirm" class="btn-primary" onclick="applyStudentImport()">Tambahkan peserta</button></div>
+ </div>
+</div>
+<div id="score-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" onclick="if(event.target===this)closeScoreModal()"><div class="modal-box"><div class="modal-head"><div><div class="eyebrow">Pengisian respons peserta</div><h3 id="score-modal-title" style="margin:4px 0 0">Isi jawaban dan nilai</h3></div><button class="btn-light" onclick="closeScoreModal()">✕</button></div><div id="score-modal-body"></div><div class="actions" style="justify-content:flex-end"><button class="btn-light" onclick="closeScoreModal()">Tutup</button><button class="btn-primary" onclick="saveScoreModal()">Simpan isian peserta</button></div></div></div>
+<div id="detail-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="detail-title" onclick="if(event.target===this)closeDetail()">
+ <div class="modal-box">
+  <div class="modal-head"><div><div class="eyebrow">Rincian jawaban peserta</div><h3 id="detail-title" style="margin:4px 0 0">Detail jawaban</h3><div id="detail-subtitle" class="muted" style="font-size:12px"></div></div><button class="btn-light" onclick="closeDetail()" aria-label="Tutup">✕</button></div>
+  <div id="detail-body"></div>
+  <div class="actions" style="justify-content:flex-end"><button class="btn-light" onclick="closeDetail()">Tutup</button></div>
+ </div>
+</div>
+<style>
+.modal-backdrop{position:fixed;inset:0;background:rgba(12,25,43,.56);z-index:60;display:flex;align-items:center;justify-content:center;padding:18px}
+.modal-box{background:#fff;width:min(760px,100%);max-height:85vh;overflow:auto;border-radius:16px;padding:22px;box-shadow:0 22px 70px #08182b45}
+.modal-head{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding-bottom:15px;border-bottom:1px solid var(--line);margin-bottom:15px}
+.modal-head h3{font-size:18px}.detail-group{margin:14px 0}.detail-group h4{font-size:13px;margin:0 0 8px;color:var(--blue)}
+.detail-list{display:flex;flex-wrap:wrap;gap:7px}.detail-chip{background:#fff2ed;border:1px solid #ffd8cc;color:#a43e27;border-radius:8px;padding:7px 10px;font-size:12px}
+.detail-chip b{margin-right:5px}.detail-ok{background:#eef8f2;border-color:#d3efdf;color:#24734c}
+@media print{.modal-backdrop{display:none!important}}
+
+/* V3.11: checkbox B/S diperbesar agar lebih nyaman digunakan */
+.mark-check { display:inline-flex !important; align-items:center; gap:10px !important; padding:7px 10px; margin-right:10px !important; font-size:15px; font-weight:700; cursor:pointer; }
+.mark-checkbox { width:18px !important; height:18px !important; min-width:18px; min-height:18px; transform:scale(2); transform-origin:center; margin:0 9px 0 5px !important; cursor:pointer; }
+.answer-buttons{display:flex;gap:7px;flex-wrap:wrap;min-width:180px}
+.answer-choice{width:38px;height:38px;padding:0;border:1px solid #dfcabb;background:#f3eae1;color:#765044;border-radius:11px;font-weight:800;box-shadow:3px 3px 7px rgba(126,91,69,.13),-3px -3px 7px rgba(255,250,244,.8)}
+.answer-choice:hover{border-color:#bd856e;transform:translateY(-1px)}
+.answer-choice.selected{background:linear-gradient(145deg,#c18168,#a9614e);color:#fff;border-color:#a9614e;box-shadow:inset 2px 2px 4px rgba(91,48,37,.2),3px 3px 7px rgba(126,91,69,.15)}
+.answer-choice:focus-visible{outline:3px solid #c58b7070;outline-offset:2px}
+@media(max-width:600px){.answer-buttons{gap:6px;min-width:0}.answer-choice{width:36px;height:36px}}
+</style>
+<script>
+const TYPES=[{id:'pg',name:'Pilihan ganda',weight:50,max:1},{id:'short',name:'Isian singkat',weight:20,max:1},{id:'essay',name:'Esai',weight:30,max:5}];
+let exams=[],current=null,db=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function openDB(){return new Promise((resolve,reject)=>{let r=indexedDB.open('AnalisisUlanganDB',1);r.onupgradeneeded=()=>r.result.createObjectStore('exams',{keyPath:'id'});r.onsuccess=()=>{db=r.result;resolve()};r.onerror=()=>reject(r.error)})}
+function store(type,data){return new Promise((res,rej)=>{let tx=db.transaction('exams',type),s=tx.objectStore('exams');if(type==='readonly'){let r=s.getAll();r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}else{let r=s.put(data);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}})}
+function uid(){return 'u'+Date.now().toString(36)+Math.random().toString(36).slice(2,7)}
+function showView(name){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));$('view-'+name).classList.add('active');document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));$('page-title').textContent=({dashboard:'Dashboard',exams:'Daftar Ujian',editor:'Buat Analisis Baru',report:'Hasil Analisis',settings:'Pengaturan'})[name];if(name==='dashboard')renderDashboard();if(name==='exams')renderExams();if(name==='report')renderReport()}
+document.querySelectorAll('.nav button[data-view]').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function toggleAnalysisMenu(){let b=$('analysis-menu-toggle'),sub=$('analysis-submenu'),open=b.getAttribute('aria-expanded')==='true';b.setAttribute('aria-expanded',String(!open));sub.style.display=open?'none':'block'}
+let wizardStep=1;
+function v312KeyAnswer(type,i,letter,button){
+ current.keys??={};current.keys[type]??=[];current.keys[type][i]??={};
+ if(type==='pg'){
+  current.keys[type][i].answer=letter;
+  const group=button?.parentElement;
+  if(group)group.querySelectorAll('.answer-choice').forEach(b=>{const active=b.textContent.trim()===letter;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false')});
+ }else if(type==='pgc'){
+  const selected=String(current.keys[type][i].answer??'').split(/\s*,\s*/).filter(Boolean);
+  const next=selected.includes(letter)?selected.filter(x=>x!==letter):[...selected,letter].sort();
+  current.keys[type][i].answer=next.join(', ');
+  const group=button?.parentElement;
+  if(group)group.querySelectorAll('.answer-choice').forEach(b=>{const active=next.includes(b.textContent.trim());b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false')});
+ }
+ current.updated=Date.now();
+}
+function setWizardStep(n){wizardStep=Math.max(1,Math.min(5,n));document.querySelectorAll('[data-wizard-step]').forEach(el=>el.classList.toggle('active',Number(el.dataset.wizardStep)===wizardStep));document.querySelectorAll('.wizard-step-indicator').forEach(el=>{let k=Number(el.dataset.step);el.classList.toggle('active',k===wizardStep);el.classList.toggle('done',k<wizardStep)});$('wizard-prev').disabled=wizardStep===1;$('wizard-next').textContent=wizardStep===5?'Simpan & lihat analisis ✓':'Selanjutnya →';$('wizard-step-label').textContent='Langkah '+wizardStep+' dari 5'}
+function wizardPrev(){if(wizardStep>1)setWizardStep(wizardStep-1)}
+function wizardNext(){if(wizardStep===1){if(!$('testName').value.trim())return alert('Nama tes wajib diisi sebelum melanjutkan.');setWizardStep(2);return}if(wizardStep===2){if(!saveConfig())return;setWizardStep(3);return}if(wizardStep===3){setWizardStep(4);return}if(wizardStep===4){if(!(current.students||[]).some(s=>s.name.trim()))return alert('Tambahkan minimal satu peserta dengan nama.');setWizardStep(5);return}saveAll()}
+function switchReportTab(key,btn){document.querySelectorAll('.report-tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.report-tab-panel').forEach(x=>x.classList.toggle('active',x.dataset.reportTab===key))}
+function buildReportTabs(){let host=$('report-content');if(!host||!host.children.length||host.querySelector('.report-tab-panel'))return;let nodes=[...host.children];let labels=[['overview','Ringkasan & Nilai'],['items','Analisis Butir'],['quality','Kualitas Soal'],['followup','Tindak Lanjut']];let tabs=$('report-tabs');tabs.style.display='flex';tabs.innerHTML=labels.map(([k,l],i)=>`<button class="report-tab ${i===0?'active':''}" onclick="switchReportTab('${k}',this)">${l}</button>`).join('');let groups={overview:[],items:[],quality:[],followup:[]};nodes.forEach((node,i)=>{let t=(node.innerText||node.textContent||'').toLowerCase();let key='overview';if(/validitas|reliabilitas|pengecoh/.test(t))key='quality';else if(/kompetensi|remedial|tindak lanjut/.test(t))key='followup';else if(/tingkat kesukaran|daya pembeda|analisis butir/.test(t))key='items';else if(i>2)key='items';groups[key].push(node)});host.innerHTML='';labels.forEach(([k])=>{let panel=document.createElement('div');panel.className='report-tab-panel'+(k==='overview'?' active':'');panel.dataset.reportTab=k;groups[k].forEach(n=>panel.appendChild(n));host.appendChild(panel)})}
+const reportTabObserver=new MutationObserver(()=>setTimeout(buildReportTabs,0));reportTabObserver.observe($('report-content'),{childList:true});
+async function refresh(){exams=await store('readonly');exams.sort((a,b)=>b.updated-a);renderDashboard();renderExams()}
+function renderDashboard(){let n=exams.length,students=exams.reduce((s,e)=>s+(e.students||[]).length,0);$('stats').innerHTML=[['Total analisis',n,'Seluruh ujian tersimpan'],['Peserta terdata',students,'Akumulasi seluruh ujian'],['Mata pelajaran',new Set(exams.map(e=>e.meta.subject).filter(Boolean)).size,'Mapel yang pernah dianalisis'],['Penyimpanan','Lokal','Data di browser ini']].map(x=>`<div class="card"><div class="statlabel">${x[0]}</div><div class="statnum">${x[1]}</div><div class="statnote">${x[2]}</div></div>`).join('');let list=exams.slice(0,4);$('recent').innerHTML=list.length?list.map(e=>examRow(e)).join(''):`<div class="empty"><div class="big">▤</div><b>Belum ada ujian tersimpan</b><p>Mulai dengan membuat analisis pertama.</p><button class="btn-primary" onclick="newExam()">＋ Buat ujian</button></div>`}
+function examRow(e){return `<div class="examitem"><div><h4>${esc(e.meta.testName||'Ujian tanpa nama')} <span class="pill">${esc(e.meta.subject||'Mapel belum diisi')}</span></h4><p>${esc(e.meta.className||'')} · ${(e.students||[]).length} peserta · ${e.meta.testDate||'Tanggal belum diisi'}</p></div><div class="toolbar"><button class="btn-light btn-small" onclick="editExam('${e.id}')">Buka</button><button class="btn-danger btn-small" onclick="deleteExam('${e.id}')">Hapus</button></div></div>`}
+function renderExams(){$('exam-list').innerHTML=exams.length?exams.map(examRow).join(''):`<div class="empty"><div class="big">▤</div><b>Belum ada riwayat ujian</b><p>Ujian yang disimpan akan muncul di sini.</p><button class="btn-primary" onclick="newExam()">Buat ujian pertama</button></div>`}
+function newExam(){current={id:uid(),meta:{},types:JSON.parse(JSON.stringify(TYPES)),options:4,correctScore:1,wrongScore:0,keys:{},students:[],updated:Date.now()};fillEditor();showView('editor')}
+function editExam(id){current=exams.find(e=>e.id===id);if(!current)return;fillEditor();showView('editor')}
+function deleteExam(id){if(!confirm('Hapus data ujian ini secara permanen dari browser?'))return;let tx=db.transaction('exams','readwrite');tx.objectStore('exams').delete(id);tx.oncomplete=refresh}
+function toggleCustomField(key){let custom=$(key).value==='__other__';$(key+'Other').style.display=custom?'block':'none';if(custom)$(key+'Other').focus()}
+function setDropdownValue(key,value){let el=$(key),v=String(value??''),known=[...el.options].some(o=>o.value===v);if(known&&v!=='__other__'){el.value=v;$(key+'Other').value='';$(key+'Other').style.display='none'}else if(v){el.value='__other__';$(key+'Other').value=v;$(key+'Other').style.display='block'}else{el.value='';$(key+'Other').value='';$(key+'Other').style.display='none'}}
+function editorValue(key){return $(key).value==='__other__'?$(key+'Other').value.trim():$(key).value}
+function fillEditor(){if(!Array.isArray(current.types)||!current.types.length)current.types=JSON.parse(JSON.stringify(TYPES));setWizardStep(1);let m=current.meta||{};['school','className','testName','topic','teacher','nip','semester','testDate','scale','kkm'].forEach(k=>$(k).value=m[k]??({scale:100,kkm:75}[k]??''));setDropdownValue('subject',m.subject||'');setDropdownValue('year',m.year||'');$('exam-id').value=current.id;$('options').value=current.options||4;$('correctScore').value=current.correctScore??1;$('wrongScore').value=current.wrongScore??0;$('editor-title').textContent=current.id&&exams.some(e=>e.id===current.id)?'Edit identitas dan pengaturan ujian':'Identitas dan pengaturan ujian';renderTypeConfig();renderKeys();renderStudents();renderScores();setWizardStep(1)}
+function renderTypeConfig(){if(!Array.isArray(current.types)||!current.types.length)current.types=JSON.parse(JSON.stringify(TYPES));$('type-config').innerHTML=current.types.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td><input type="number" min="0" max="300" value="${t.count||0}" onchange="typeChange('${t.id}','count',this.value)"></td><td><input type="number" min="0" max="100" value="${t.weight??0}" onchange="typeChange('${t.id}','weight',this.value)"></td><td><input type="number" min="0.1" step=".1" value="${t.max??1}" onchange="typeChange('${t.id}','max',this.value)"></td></tr>`).join('')+`<tr><td><input id="new-type-name" placeholder="Jenis soal baru"></td><td colspan="3"><button class="btn-light btn-small" onclick="addType()">＋ Tambahkan jenis soal</button></td></tr>`}
+function typeChange(id,k,v){let t=current.types.find(t=>t.id===id);if(t)t[k]=Number(v)}
+function addType(){let name=$('new-type-name').value.trim();if(!name)return alert('Isi nama jenis soal.');current.types.push({id:'x'+uid(),name,weight:0,max:1,count:0});renderTypeConfig();renderKeys();renderStudents();renderScores()}
+function saveConfig(){let m={};['school','className','testName','topic','teacher','nip','semester','testDate','scale','kkm'].forEach(k=>m[k]=$(k).value);m.subject=editorValue('subject');m.year=editorValue('year');if(!m.testName.trim()){alert('Nama tes wajib diisi.');return false}if(current.types.reduce((s,t)=>s+(+t.weight||0),0)<=0){alert('Total bobot harus lebih dari 0.');return false}current.meta=m;current.options=+$('options').value;current.correctScore=+$('correctScore').value;current.wrongScore=+$('wrongScore').value;current.types.forEach(t=>t.count=Math.max(0,Math.min(300,Math.floor(t.count||0))));current.updated=Date.now();renderKeys();renderStudents();renderScores();current.updated=Date.now();store('readwrite',current).then(refresh);return true}
+function renderKeys(){
+ let parts=[];current.types.forEach(t=>{if(!t.count)return;parts.push(`<div style="margin:10px 0"><b>${esc(t.name)}</b><div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>No</th><th>Kunci / skor maksimal</th><th>Kompetensi / indikator</th></tr></thead><tbody>${Array.from({length:t.count},(_,i)=>{const key=current.keys[t.id]?.[i]||{};let field='';if(t.id==='pg')field=`<select onchange="setKey('${t.id}',${i},'answer',this.value)"><option value="">Pilih kunci</option>${'ABCDE'.slice(0,current.options).split('').map(a=>`<option ${key.answer===a?'selected':''}>${a}</option>`).join('')}</select>`;else if(t.id==='pgc')field=`<div class="answer-buttons" role="group" aria-label="Kunci pilihan ganda kompleks nomor ${i+1}">${'ABCDE'.slice(0,current.options||4).split('').map(a=>{let selected=String(key.answer||'').split(/\s*,\s*/).filter(Boolean).includes(a);return `<button type="button" class="answer-choice ${selected?'selected':''}" aria-pressed="${selected?'true':'false'}" onclick="v312KeyAnswer('pgc',${i},'${a}',this)">${a}</button>`}).join('')}</div><div class="muted" style="font-size:11px;margin-top:5px">Pilih semua opsi yang benar.</div>`;else field=`<input type="number" min="0" step=".1" value="${key.max??t.max}" onchange="setKey('${t.id}',${i},'max',this.value)" title="Skor maksimal">`;return `<tr><td>${i+1}</td><td>${field}</td><td><input value="${esc(key.competency||'')}" placeholder="Kemampuan yang diukur" onchange="setKey('${t.id}',${i},'competency',this.value)"></td></tr>`}).join('')}</tbody></table></div></div>`)});$('key-area').innerHTML=parts.join('')||'<p class="muted">Atur jumlah butir soal di bagian B, lalu simpan pengaturan.</p>'
+}
+function setKey(type,i,k,v){current.keys[type]??=[];current.keys[type][i]??={};current.keys[type][i][k]=k==='max'?Number(v):v}
+function addStudent(){current.students.push({id:uid(),name:'',gender:'',answers:{}});renderStudents();renderScores()}
+function addStudentsBulk(){for(let i=0;i<10;i++)current.students.push({id:uid(),name:'',gender:'',answers:{}});renderStudents();renderScores()}
+let pendingStudentNames=[];
+function csvRows(text){
+ text=text.replace(/^\uFEFF/,'');let first=(text.split(/\r?\n/).find(x=>x.trim())||'');let delim=[',',';','\t'].sort((a,b)=>first.split(b).length-first.split(a).length)[0];let rows=[],row=[],cell='',quoted=false;
+ for(let i=0;i<text.length;i++){let c=text[i];if(c==='"'){if(quoted&&text[i+1]==='"'){cell+='"';i++}else quoted=!quoted}else if(c===delim&&!quoted){row.push(cell);cell=''}else if((c==='\n'||c==='\r')&&!quoted){if(c==='\r'&&text[i+1]==='\n')i++;row.push(cell);if(row.some(v=>v.trim()))rows.push(row);row=[];cell=''}else cell+=c}
+ row.push(cell);if(row.some(v=>v.trim()))rows.push(row);return rows;
+}
+async function unzipEntry(buf,path){
+ let v=new DataView(buf),u=new Uint8Array(buf),eocd=-1;for(let i=u.length-22;i>=Math.max(0,u.length-65558);i--){if(v.getUint32(i,true)===0x06054b50){eocd=i;break}}
+ if(eocd<0)throw new Error('Struktur ZIP pada file Excel tidak dikenali.');let count=v.getUint16(eocd+10,true),off=v.getUint32(eocd+16,true),decoder=new TextDecoder();
+ for(let n=0;n<count;n++){if(v.getUint32(off,true)!==0x02014b50)break;let method=v.getUint16(off+10,true),csize=v.getUint32(off+20,true),nl=v.getUint16(off+28,true),el=v.getUint16(off+30,true),cl=v.getUint16(off+32,true),lo=v.getUint32(off+42,true),name=decoder.decode(u.slice(off+46,off+46+nl));if(name===path){let ln=v.getUint16(lo+26,true),le=v.getUint16(lo+28,true),start=lo+30+ln+le,compressed=u.slice(start,start+csize);if(method===0)return compressed;if(method===8){if(!('DecompressionStream'in window))throw new Error('Browser belum mendukung pembacaan Excel .xlsx. Gunakan CSV atau perbarui browser.');let stream=new Blob([compressed]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return new Uint8Array(await new Response(stream).arrayBuffer())}throw new Error('Metode kompresi Excel tidak didukung.')}off+=46+nl+el+cl}
+ return null;
+}
+function xmlDoc(bytes){if(!bytes) return null;let d=new DOMParser().parseFromString(new TextDecoder().decode(bytes),'application/xml');if(d.querySelector('parsererror'))throw new Error('Isi Excel tidak dapat dibaca.');return d}
+async function readXlsx(file){let buf=await file.arrayBuffer(),sharedBytes=await unzipEntry(buf,'xl/sharedStrings.xml'),sheetBytes=await unzipEntry(buf,'xl/worksheets/sheet1.xml');if(!sheetBytes)throw new Error('Lembar pertama pada file Excel tidak ditemukan.');let shared=[];if(sharedBytes){let sd=xmlDoc(sharedBytes);shared=[...sd.getElementsByTagName('si')].map(si=>[...si.getElementsByTagName('t')].map(t=>t.textContent).join(''))}
+ let doc=xmlDoc(sheetBytes),rows=[...doc.getElementsByTagName('row')];return rows.map(r=>{let cells=[...r.children].filter(x=>x.localName==='c');let c=cells.find(x=>/^A\d+$/.test(x.getAttribute('r')||''));if(!c)return '';let t=c.getAttribute('t'),v=c.getElementsByTagName('v')[0]?.textContent||'';if(t==='s')return shared[Number(v)]||'';if(t==='inlineStr')return [...c.getElementsByTagName('t')].map(x=>x.textContent).join('');return v;});}
+async function previewStudentImport(file){if(!file)return;try{let names;if(/\.csv$/i.test(file.name)){names=csvRows(await file.text()).map(r=>r[0]??'')}else if(/\.xlsx$/i.test(file.name)){names=await readXlsx(file)}else throw new Error('Pilih file .xlsx atau .csv.');names=names.map(x=>String(x??'').trim());if(names.length&&/^nama(\s+peserta)?$/i.test(names[0]))names.shift();let blanks=names.filter(x=>!x).length;names=names.filter(Boolean);if(!names.length)throw new Error('Tidak ditemukan nama peserta pada kolom pertama.');let seen=new Set(),dups=[];for(let n of names){let k=n.toLocaleLowerCase('id-ID');if(seen.has(k))dups.push(n);seen.add(k)}let existing=new Set((current.students||[]).map(s=>(s.name||'').trim().toLocaleLowerCase('id-ID')).filter(Boolean));let existingDup=names.filter(n=>existing.has(n.toLocaleLowerCase('id-ID')));pendingStudentNames=names;
+ $('import-summary').textContent=`${names.length} nama terbaca dari ${file.name}`;$('import-notice').innerHTML=`<b>Ringkasan pemeriksaan</b><br>• Nama kosong diabaikan: ${blanks}<br>• Duplikat di dalam file: ${dups.length}<br>• Sudah ada di daftar ujian ini: ${existingDup.length}<br><span class="muted">Nama yang duplikat atau sudah terdaftar hanya akan ditambahkan satu kali.</span>`;
+ $('import-preview').innerHTML=`<table style="min-width:300px"><thead><tr><th style="width:55px">No.</th><th>Nama peserta</th><th>Status</th></tr></thead><tbody>${names.slice(0,100).map((n,i)=>{let key=n.toLocaleLowerCase('id-ID'),dup=names.findIndex(x=>x.toLocaleLowerCase('id-ID')===key)!==i,old=existing.has(key);return `<tr><td>${i+1}</td><td>${esc(n)}</td><td>${dup?'Duplikat file':old?'Sudah terdaftar':'Siap ditambahkan'}</td></tr>`}).join('')}${names.length>100?`<tr><td colspan="3">… dan ${names.length-100} nama lainnya</td></tr>`:''}</tbody></table>`;
+ $('import-confirm').disabled=false;$('import-modal').style.display='flex';}catch(e){$('import-students-file').value='';throw e}}
+async function applyStudentImport(){let existing=new Set((current.students||[]).map(s=>(s.name||'').trim().toLocaleLowerCase('id-ID')).filter(Boolean)),added=0,skipped=0;for(let name of pendingStudentNames){let key=name.toLocaleLowerCase('id-ID');if(existing.has(key)){skipped++;continue}existing.add(key);current.students.push({id:uid(),name,gender:'',answers:{}});added++}renderStudents();renderScores();closeStudentImport();alert(`${added} peserta berhasil ditambahkan.${skipped?` ${skipped} nama duplikat/sudah terdaftar dilewati.`:''}\nKlik “Simpan data & hitung analisis” untuk menyimpan perubahan.`)}
+function closeStudentImport(){ $('import-modal').style.display='none';pendingStudentNames=[];$('import-students-file').value='';}
+function downloadStudentTemplate(){let csv='Nama peserta\r\n\r\n';let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Template_Data_Peserta.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+function renderStudents(){let students=current.students||[];$('students-area').innerHTML=`<div class="tablewrap"><table><thead><tr><th>No</th><th>Nama peserta</th><th>Jenis kelamin</th><th>Aksi</th></tr></thead><tbody>${students.map((s,si)=>`<tr><td>${si+1}</td><td><input value="${esc(s.name)}" placeholder="Nama siswa" onchange="studentField(${si},'name',this.value)"></td><td><select onchange="studentField(${si},'gender',this.value)"><option value="">-</option><option value="L" ${s.gender==='L'?'selected':''}>L</option><option value="P" ${s.gender==='P'?'selected':''}>P</option></select></td><td><button class="btn-danger btn-small" onclick="removeStudent(${si})">×</button></td></tr>`).join('')}</tbody></table></div>`}
+function renderScores(){let students=current.students||[];$('scores-area').innerHTML=`<div class="tablewrap"><table><thead><tr><th>No</th><th>Nama peserta</th><th>Jenis kelamin</th><th>Isian</th></tr></thead><tbody>${students.map((s,si)=>`<tr><td>${si+1}</td><td>${esc(s.name||'(nama belum diisi)')}</td><td>${esc(s.gender||'—')}</td><td><button class="btn-primary btn-small" onclick="openScoreModal('${s.id}')">Isi jawaban dan nilai</button></td></tr>`).join('')}</tbody></table></div>`}
+let scoreModalStudentId=null;
+function openScoreModal(id){scoreModalStudentId=id;let s=current.students.find(x=>x.id===id);if(!s)return;$('score-modal-title').textContent='Isi jawaban dan nilai — '+(s.name||'Peserta');$('score-modal-body').innerHTML=current.types.filter(t=>t.count).map(t=>`<div style="margin:14px 0"><h4>${esc(t.name)}</h4><div class="tablewrap"><table><thead><tr><th>No.</th><th>Penilaian</th><th>${t.id==='pg'?'Jawaban':'Nilai'}</th></tr></thead><tbody>${Array.from({length:t.count},(_,i)=>{let mark=s.marks?.[t.id]?.[i]||'';let max=Number(current.keys[t.id]?.[i]?.max??t.max??1);return `<tr><td>${i+1}</td><td style="white-space:nowrap"><label class="mark-check"><input class="mark-checkbox" type="checkbox" ${mark==='B'?'checked':''} onchange="setStudentMark('${id}','${t.id}',${i},'B',this.checked)"> B</label><label class="mark-check"><input class="mark-checkbox" type="checkbox" ${mark==='S'?'checked':''} onchange="setStudentMark('${id}','${t.id}',${i},'S',this.checked)"> S</label></td><td>${t.id==='pg'?`<div class="answer-buttons" role="group" aria-label="Pilihan jawaban nomor ${i+1}">${'ABCDE'.slice(0,current.options).split('').map(a=>`<button type="button" class="answer-choice ${s.answers[t.id]?.[i]===a?'selected':''}" aria-pressed="${s.answers[t.id]?.[i]===a?'true':'false'}" onclick="studentAnswerById('${id}','${t.id}',${i},'${a}')">${a}</button>`).join('')}</div>`:`<input type="number" min="0" step=".1" max="${max}" placeholder="0" value="${s.answers[t.id]?.[i]??''}" onchange="studentAnswerById('${id}','${t.id}',${i},this.value)">`}</td></tr>`}).join('')}</tbody></table></div></div>`).join('')||'<p class="muted">Tidak ada butir soal yang dikonfigurasi.</p>';$('score-modal').style.display='flex'}
+function setStudentMark(id,t,q,mark,checked){let s=current.students.find(x=>x.id===id);if(!s)return;s.marks??={};s.marks[t]??=[];s.marks[t][q]=checked?mark:'';if(!checked&&s.marks[t][q]==='')s.marks[t][q]='';openScoreModal(id)}
+function studentAnswerById(id,t,q,v){let si=current.students.findIndex(x=>x.id===id);if(si>=0)studentAnswer(si,t,q,v)}
+function saveScoreModal(){closeScoreModal();renderScores()}
+function closeScoreModal(){$('score-modal').style.display='none';scoreModalStudentId=null}
+function studentField(i,k,v){current.students[i][k]=v}
+function studentAnswer(i,t,q,v){current.students[i].answers[t]??=[];current.students[i].answers[t][q]=v===''?'':(t==='pg'?v:Number(v))}
+function removeStudent(i){current.students.splice(i,1);renderStudents();renderScores()}
+async function saveAll(){current.meta={};['school','className','testName','topic','teacher','nip','semester','testDate','scale','kkm'].forEach(k=>current.meta[k]=$(k).value);current.meta.subject=editorValue('subject');current.meta.year=editorValue('year');current.options=+$('options').value;current.correctScore=+$('correctScore').value;current.wrongScore=+$('wrongScore').value;current.students=current.students.filter(s=>s.name.trim());if(!current.students.length)return alert('Tambahkan minimal satu peserta dengan nama.');current.updated=Date.now();await store('readwrite',current);await refresh();alert('Data ujian berhasil disimpan dan analisis telah diperbarui.');showView('report')}
+function calc(e){let students=e.students||[],types=e.types||[],scale=Number(e.meta.scale)||100,kkm=Number(e.meta.kkm)||0;let per=students.map(s=>({student:s,byType:{},total:0}));let itemStats=[];types.forEach(t=>{if(!t.count)return;let scores=per.map(p=>Array.from({length:t.count},(_,i)=>{let key=e.keys[t.id]?.[i]||{},ans=p.student.answers[t.id]?.[i];if(t.id==='pg')return ans&&ans===key.answer?(+e.correctScore||1):(+e.wrongScore||0);return Math.max(0,Math.min(Number(key.max??t.max),Number(ans)||0))}));let maxs=Array.from({length:t.count},(_,i)=>t.id==='pg'?(+e.correctScore||1):Number(e.keys[t.id]?.[i]?.max??t.max));let raw=scores.map(row=>row.reduce((a,b)=>a+b,0));let rawMax=maxs.reduce((a,b)=>a+b,0);per.forEach((p,i)=>p.byType[t.id]=rawMax?raw[i]/rawMax:0);let itemRows=Array.from({length:t.count},(_,i)=>{let vals=scores.map(r=>r[i]).filter(v=>v!==null),mx=maxs[i]||1,mean=vals.reduce((a,b)=>a+b,0)/(vals.length||1),p=mean/mx;let sorted=per.map((x,j)=>({score:raw[j],v:vals[j]})).sort((a,b)=>b.score-a.score);let g=Math.max(1,Math.ceil(students.length*.27)),up=sorted.slice(0,g),lo=sorted.slice(-g);let d=up.length&&lo.length?(up.reduce((a,x)=>a+x.v/mx,0)/up.length)-(lo.reduce((a,x)=>a+x.v/mx,0)/lo.length):0;let comp='';let conclusion=p>=.3&&p<=.7&&d>=.3?'Dipertahankan':d<0?'Perlu ditinjau':p>.85||p<.15||d<.2?'Direvisi':'Dipertahankan';let options={};if(t.id==='pg')'ABCDE'.slice(0,e.options).split('').forEach(a=>options[a]=vals.filter((v,j)=>students[j].answers.pg?.[i]===a).length);return {no:i+1,mean,p,d,diff:p>=.7?'Mudah':p>=.3?'Sedang':'Sukar',disc:d>=.4?'Sangat baik':d>=.3?'Baik':d>=.2?'Cukup':d>=0?'Jelek':'Negatif',conclusion,options,competency:e.keys[t.id]?.[i]?.competency||'',validity:null}});itemStats.push({type:t,items:itemRows,maxs,scores});});
+let weightSum=types.reduce((s,t)=>s+(+t.weight||0),0);per.forEach(p=>{p.total=weightSum?types.reduce((s,t)=>s+(+t.weight||0)*(p.byType[t.id]||0),0)/weightSum*scale:0;p.status=p.total>=kkm?'Tuntas':'Belum tuntas'});let vals=per.map(p=>p.total),mean=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;let variance=vals.length?vals.reduce((a,b)=>a+(b-mean)**2,0)/vals.length:0;return {per,itemStats,mean,highest:Math.max(0,...vals),lowest:vals.length?Math.min(...vals):0,passed:per.filter(p=>p.status==='Tuntas').length,failed:per.filter(p=>p.status==='Belum tuntas').length,scale,kkm}}
+
+function pearson(x,y){
+ if(x.length!==y.length||x.length<3)return null;
+ let mx=x.reduce((a,b)=>a+b,0)/x.length,my=y.reduce((a,b)=>a+b,0)/y.length;
+ let num=0,dx=0,dy=0;
+ for(let i=0;i<x.length;i++){let a=x[i]-mx,b=y[i]-my;num+=a*b;dx+=a*a;dy+=b*b}
+ return dx&&dy?num/Math.sqrt(dx*dy):null;
+}
+function varianceOf(a){if(a.length<2)return 0;let m=a.reduce((x,y)=>x+y,0)/a.length;return a.reduce((x,y)=>x+(y-m)**2,0)/a.length}
+function diagnostics(e,c){
+ const rows=[];
+ c.itemStats.forEach(st=>st.items.forEach((it,i)=>{
+  const vals=st.scores.map(r=>r[i]/(st.maxs[i]||1));
+  const rest=c.per.map((p,j)=>c.itemStats.reduce((sum,other)=>sum+other.scores[j].reduce((a,v)=>a+v,0)/Math.max(1,other.maxs.reduce((a,v)=>a+v,0)),0)-vals[j]);
+  const r=pearson(vals,rest);
+  it.validity=r;
+  it.validityLabel=r===null?'Tidak dapat dihitung':r>=.40?'Sangat tinggi':r>=.30?'Tinggi':r>=.20?'Cukup':r>=0?'Rendah':'Negatif';
+  it.validityDecision=r===null?'Data belum cukup':r>=.30?'Memadai':'Perlu ditinjau';
+  rows.push({type:st.type.name,no:it.no,values:vals,validity:r});
+ }));
+ const matrix=c.per.map((p,j)=>c.itemStats.flatMap(st=>st.scores[j].map((v,i)=>v/(st.maxs[i]||1))));
+ const alpha=()=>{
+  if(matrix.length<2||!matrix[0]||matrix[0].length<2)return null;
+  let k=matrix[0].length, total=matrix.map(r=>r.reduce((a,b)=>a+b,0));
+  let itemVar=0;for(let i=0;i<k;i++)itemVar+=varianceOf(matrix.map(r=>r[i]));
+  let tv=varianceOf(total);return tv? k/(k-1)*(1-itemVar/tv):null;
+ };
+ const allBinary=c.itemStats.every(st=>st.type.id==='pg') && c.itemStats.every(st=>st.scores.every(row=>row.every(v=>v===0||v===1)));
+ let reliability=alpha(), reliabilityName=allBinary?'KR-20 (setara alpha untuk butir 0/1)':'Cronbach\'s Alpha';
+ const distractors=[];
+ c.itemStats.filter(st=>st.type.id==='pg').forEach(st=>st.items.forEach((it,i)=>{
+  const n=c.per.length, upperN=Math.max(1,Math.ceil(n*.27));
+  const order=c.per.map((p,j)=>({total:p.total,ans:p.student.answers.pg?.[i]})).sort((a,b)=>b.total-a.total);
+  const upper=order.slice(0,upperN),lower=order.slice(-upperN);
+  const opts='ABCDE'.slice(0,e.options).split('');
+  opts.forEach(opt=>{
+   if(opt===e.keys.pg?.[i]?.answer)return;
+   const count=order.filter(x=>x.ans===opt).length;
+   const upperCount=upper.filter(x=>x.ans===opt).length,lowerCount=lower.filter(x=>x.ans===opt).length;
+   const effective=n>0&&count/n>=.05&&lowerCount>=upperCount;
+   distractors.push({no:it.no,option:opt,count,percent:n?count/n*100:0,upperCount,lowerCount,effective});
+  });
+ }));
+ const compMap={};
+ c.per.forEach(p=>{
+  e.types.forEach(t=>{
+   if(!t.count)return;
+   for(let i=0;i<t.count;i++){
+    const key=e.keys[t.id]?.[i]||{},ans=p.student.answers[t.id]?.[i];
+    let deficient=false;
+    if(t.id==='pg'||t.id==='tf')deficient=!ans||ans!==key.answer;
+    else if(t.id==='pgc'||t.id==='match'){const score=p.student.scores?.[t.id]?.[i];deficient=score===''||score==null||(Number(score)||0)<Number(key.max??t.max)}
+    else deficient=(Number(ans)||0)<Number(key.max??t.max);
+    if(deficient){let label=(key.competency||'Indikator belum diberi nama').trim();compMap[label]??={name:label,students:new Set(),items:new Set()};compMap[label].students.add(p.student.name);compMap[label].items.add(t.name+' No. '+(i+1));}
+   }
+  });
+ });
+ return {reliability,reliabilityName,validity:rows,distractors,competencies:Object.values(compMap).map(x=>({name:x.name,students:[...x.students],items:[...x.items]})).sort((a,b)=>b.students.length-a.students.length)};
+}
+
+function renderReport(){let select=$('report-select');select.innerHTML=exams.map(e=>`<option value="${e.id}" ${current?.id===e.id?'selected':''}>${esc(e.meta.testName)} — ${esc(e.meta.className)}</option>`).join('');let e=exams.find(x=>x.id===select.value)||current||exams[0];if(!e){$('report-content').innerHTML='<div class="empty"><div class="big">◫</div><b>Belum ada hasil analisis</b><p>Buat ujian dan masukkan data peserta terlebih dahulu.</p><button class="btn-primary" onclick="newExam()">Buat analisis baru</button></div>';return}current=e;select.value=e.id;renderReportContent(e)}
+function selectReport(id){current=exams.find(e=>e.id===id);if(current)renderReportContent(current)}
+function renderReportContent(e){let c=calc(e),d=diagnostics(e,c),m=e.meta;$('report-content').innerHTML=`<div class="report-title" style="display:none"><h2>HASIL ANALISIS ULANGAN</h2></div><div class="panel"><div style="text-align:center;margin-bottom:15px"><div class="eyebrow">Laporan hasil evaluasi</div><h2 style="margin:5px 0">${esc(m.school||'Satuan Pendidikan')}</h2><h3 style="margin:0">${esc(m.testName)} · ${esc(m.subject)}</h3></div><div class="grid2"><div><small class="muted">Kelas / Program</small><b style="display:block">${esc(m.className)}</b></div><div><small class="muted">Guru</small><b style="display:block">${esc(m.teacher)}</b></div><div><small class="muted">Materi</small><b style="display:block">${esc(m.topic)}</b></div><div><small class="muted">Tanggal tes</small><b style="display:block">${esc(m.testDate)}</b></div></div></div>
+<div class="cards"><div class="card"><div class="statlabel">Peserta</div><div class="statnum">${c.per.length}</div><div class="statnote">Siswa terdata</div></div><div class="card"><div class="statlabel">Rata-rata kelas</div><div class="statnum">${c.mean.toFixed(2)}</div><div class="statnote">Skala 0–${c.scale}</div></div><div class="card"><div class="statlabel">Tuntas</div><div class="statnum">${c.passed}</div><div class="statnote">${c.per.length?(c.passed/c.per.length*100).toFixed(1):0}% peserta</div></div><div class="card"><div class="statlabel">Belum tuntas</div><div class="statnum">${c.failed}</div><div class="statnote">KKM ${c.kkm}</div></div></div>
+<div class="panel"><div class="panelhead"><h3>Rekapitulasi nilai peserta</h3><span class="pill">KKM ${c.kkm}</span></div><div class="tablewrap"><table><thead><tr><th>No</th><th>Nama peserta</th><th>Jenis kelamin</th>${e.types.filter(t=>t.count).map(t=>`<th>${esc(t.name)}</th>`).join('')}<th>Nilai akhir</th><th>Status</th><th>Detail</th></tr></thead><tbody>${c.per.map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.student.name)}</td><td>${esc(p.student.gender)}</td>${e.types.filter(t=>t.count).map(t=>`<td>${((p.byType[t.id]||0)*100).toFixed(1)}%</td>`).join('')}<td><b>${p.total.toFixed(2)}</b></td><td><span class="pill ${p.status==='Tuntas'?'good':'bad'}">${p.status}</span></td><td><button class="btn-light btn-small" onclick="showStudentDetail('${e.id}','${p.student.id}')">Detail</button></td></tr>`).join('')}</tbody></table></div></div>
+${c.itemStats.map(st=>`<div class="panel"><div class="panelhead"><h3>Analisis ${esc(st.type.name)}</h3><span class="pill">${st.items.length} butir</span></div><div class="tablewrap"><table><thead><tr><th>No</th><th>Indikator / kompetensi</th><th>Kesukaran (P)</th><th>Kategori</th><th>Daya beda (D)</th><th>Kategori</th>${st.type.id==='pg'?'<th>Sebaran opsi</th>':''}<th>Rekomendasi</th></tr></thead><tbody>${st.items.map(it=>`<tr><td>${it.no}</td><td>${esc(it.competency||'—')}</td><td>${it.p.toFixed(3)}</td><td>${it.diff}</td><td>${it.d.toFixed(3)}</td><td>${it.disc}</td>${st.type.id==='pg'?`<td>${Object.entries(it.options).map(([k,v])=>`${k}:${v}`).join(' · ')}</td>`:''}<td><span class="pill ${it.conclusion==='Dipertahankan'?'good':'warn'}">${it.conclusion}</span></td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:11px;margin:10px 0 0">P = rata-rata skor butir dibanding skor maksimal. D = selisih proporsi kelompok atas dan bawah (masing-masing sekitar 27%).</p></div>`).join('')}
+
+<div class="panel"><div class="panelhead"><h3>Validitas butir soal</h3><span class="pill">Korelasi item-rest</span></div>
+<div class="notice">Korelasi Pearson dihitung antara skor setiap butir dan total skor butir lainnya. Interpretasi bersifat indikatif; gunakan jumlah peserta yang memadai dan telaah isi soal sebelum mengambil keputusan.</div>
+<div class="tablewrap"><table><thead><tr><th>Jenis soal</th><th>No.</th><th>r hitung</th><th>Interpretasi</th><th>Rekomendasi</th></tr></thead><tbody>${d.validity.map(x=>`<tr><td>${esc(x.type)}</td><td>${x.no}</td><td>${x.validity===null?'—':x.validity.toFixed(3)}</td><td>${x.validity===null?'Tidak cukup data':x.validity>=.4?'Sangat tinggi':x.validity>=.3?'Tinggi':x.validity>=.2?'Cukup':x.validity>=0?'Rendah':'Negatif'}</td><td><span class="pill ${x.validity!==null&&x.validity>=.3?'good':'warn'}">${x.validity!==null&&x.validity>=.3?'Memadai':'Perlu ditinjau'}</span></td></tr>`).join('')||'<tr><td colspan="5">Belum ada butir yang dianalisis.</td></tr>'}</tbody></table></div></div>
+<div class="panel"><div class="panelhead"><h3>Reliabilitas instrumen</h3><span class="pill">${esc(d.reliabilityName)}</span></div>
+<div class="statnum">${d.reliability===null?'—':d.reliability.toFixed(3)}</div><div class="muted" style="font-size:12px">${d.reliability===null?'Belum dapat dihitung: diperlukan minimal 2 peserta dan 2 butir dengan variasi skor.':d.reliability>=.9?'Konsistensi sangat tinggi':d.reliability>=.8?'Konsistensi baik':d.reliability>=.7?'Konsistensi dapat diterima':d.reliability>=.6?'Konsistensi perlu perhatian':'Konsistensi rendah'}</div>
+<div class="notice">Nilai reliabilitas merupakan estimasi konsistensi internal. Interpretasikan secara hati-hati, terutama jika jumlah peserta atau butir sedikit, dan jika konstruk yang diukur beragam.</div></div>
+<div class="panel"><div class="panelhead"><h3>Efektivitas pengecoh pilihan ganda</h3><span class="pill">Opsi salah</span></div>
+<div class="tablewrap"><table><thead><tr><th>No. soal</th><th>Opsi</th><th>Dipilih</th><th>Kelompok atas</th><th>Kelompok bawah</th><th>Kesimpulan</th></tr></thead><tbody>${d.distractors.map(x=>`<tr><td>${x.no}</td><td>${x.option}</td><td>${x.count} (${x.percent.toFixed(1)}%)</td><td>${x.upperCount}</td><td>${x.lowerCount}</td><td><span class="pill ${x.effective?'good':'warn'}">${x.effective?'Berfungsi':'Kurang efektif'}</span></td></tr>`).join('')||'<tr><td colspan="6">Belum ada data pilihan ganda.</td></tr>'}</tbody></table></div><p class="muted" style="font-size:11px">Pengecoh dianggap berfungsi secara indikatif bila dipilih minimal 5% peserta dan lebih banyak dipilih kelompok bawah daripada kelompok atas.</p></div>
+<div class="panel"><div class="panelhead"><h3>Peta kompetensi untuk tindak lanjut</h3><span class="pill">Dasar remedial</span></div>
+<div class="tablewrap"><table><thead><tr><th>Kompetensi / indikator</th><th>Peserta perlu penguatan</th><th>Nomor butir terkait</th><th>Tindak lanjut</th></tr></thead><tbody>${d.competencies.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.students.length}</td><td>${esc(x.items.join(', '))}</td><td>Penguatan materi dan latihan ulang</td></tr>`).join('')||'<tr><td colspan="4">Belum ada kompetensi yang teridentifikasi perlu penguatan. Pastikan indikator diisi pada kunci soal.</td></tr>'}</tbody></table></div></div>
+<div class="panel"><h3>Daftar peserta remedial</h3><div class="tablewrap" style="margin-top:12px"><table><thead><tr><th>No</th><th>Nama</th><th>Nilai</th><th>Status</th></tr></thead><tbody>${c.per.filter(p=>p.status!=='Tuntas').map((p,i)=>`<tr><td>${i+1}</td><td>${esc(p.student.name)}</td><td>${p.total.toFixed(2)}</td><td>Belum tuntas</td></tr>`).join('')||'<tr><td colspan="4">Tidak ada peserta yang perlu remedial.</td></tr>'}</tbody></table></div></div>
+<div class="notice">Catatan metodologis: indeks kesukaran dan daya pembeda dihitung dari skor aktual tiap butir. Untuk butir non-pilihan ganda, skor dinormalisasi terhadap skor maksimal. Validitas butir dan reliabilitas belum ditampilkan pada versi awal karena perlu penetapan metode/ambang yang sesuai dengan pedoman penilaian yang digunakan.</div>`}
+
+function showStudentDetail(examId,studentId){
+ const e=exams.find(x=>x.id===examId); if(!e)return;
+ const student=(e.students||[]).find(x=>x.id===studentId); if(!student)return;
+ $('detail-title').textContent=student.name;
+ $('detail-subtitle').textContent=(e.meta.testName||'Ujian')+' · '+(e.meta.className||'');
+ let groups=[];
+ e.types.filter(t=>t.count>0).forEach(t=>{
+  let items=[];
+  for(let i=0;i<t.count;i++){
+   const key=e.keys[t.id]?.[i]||{};
+   const answer=student.answers[t.id]?.[i];
+   if(t.id==='pg'||t.id==='tf'){const correct=key.answer;if(!answer||answer!==correct)items.push({no:i+1,answer:answer||'Tidak dijawab',expected:correct||'Kunci belum diisi',kind:'wrong'});}
+   else if(t.id==='short'){if(answer!=='B')items.push({no:i+1,answer:answer||'Tidak diisi',expected:'B',kind:'wrong'});}
+   else if(t.id==='pgc'){const correct=String(key.answer||'').split(/\s*,\s*/).filter(Boolean).sort(),chosen=String(answer||'').split(/\s*,\s*/).filter(Boolean).sort(),hit=chosen.filter(x=>correct.includes(x)).length,max=Number(key.max??t.max)||0,got=correct.length?max*hit/correct.length:0;if(got<max)items.push({no:i+1,answer:answer||'Tidak diisi',expected:correct.join(', ')||'Kunci belum diisi',kind:'partial'});}
+   else{const max=Number(key.max??t.max)||0,score=Number(answer)||0;if(score<max)items.push({no:i+1,answer:answer===''||answer==null?'Tidak diisi':score,expected:max,kind:'partial'});}
+  }
+  groups.push({name:t.name,items});
+ });
+ const total=groups.reduce((n,g)=>n+g.items.length,0);
+ $('detail-body').innerHTML=`<div class="notice">${total?`Ditemukan <b>${total} butir</b> yang salah, kosong, atau belum mencapai skor maksimal.`:'Semua butir memperoleh jawaban benar atau skor maksimal.'}</div>`+
+ groups.map(g=>`<div class="detail-group"><h4>${esc(g.name)} · ${g.items.length} butir</h4>${g.items.length?`<div class="detail-list">${g.items.map(it=>`<div class="detail-chip"><b>No. ${it.no}</b>${it.kind==='wrong'?`Jawaban: ${esc(it.answer)} · Kunci: ${esc(it.expected)}`:`Skor: ${esc(it.answer)} / ${esc(it.expected)}`}</div>`).join('')}</div>`:'<div class="detail-chip detail-ok">Tidak ada kesalahan / skor belum maksimal</div>'}</div>`).join('');
+ $('detail-modal').style.display='flex';
+}
+function closeDetail(){$('detail-modal').style.display='none'}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDetail()});
+function printReport(){if(!current)return alert('Pilih ujian terlebih dahulu.');window.print()}
+function exportExcel(){if(!current)return;let e=current,c=calc(e),sheets=[];function sheet(name,rows){sheets.push(`<Worksheet ss:Name="${esc(name.slice(0,31))}"><Table>${rows.map(row=>'<Row>'+row.map(v=>`<Cell><Data ss:Type="${typeof v==='number'?'Number':'String'}">${esc(v??'')}</Data></Cell>`).join('')+'</Row>').join('')}</Table></Worksheet>`)}
+sheet('Identitas', [['Informasi','Keterangan'],...Object.entries(e.meta)]);
+sheet('Rekap Nilai',[['No','Nama','Jenis Kelamin',...e.types.filter(t=>t.count).map(t=>t.name),'Nilai Akhir','Status'],...c.per.map((p,i)=>[i+1,p.student.name,p.student.gender,...e.types.filter(t=>t.count).map(t=>Number(((p.byType[t.id]||0)*100).toFixed(2))),Number(p.total.toFixed(2)),p.status])]);
+c.itemStats.forEach(st=>sheet(('Analisis '+st.type.name).slice(0,31),[['No','Kompetensi','Indeks Kesukaran','Kategori Kesukaran','Daya Pembeda','Kategori Daya Pembeda','Kesimpulan'],...st.items.map(it=>[it.no,it.competency,it.p,it.diff,it.d,it.disc,it.conclusion])]));
+sheet('Remedial',[['No','Nama','Nilai','Status'],...c.per.filter(p=>p.status!=='Tuntas').map((p,i)=>[i+1,p.student.name,p.total,p.status])]);
+let diag=diagnostics(e,c);
+sheet('Validitas Butir',[['Jenis Soal','Nomor','Korelasi Item-Rest','Interpretasi'],...diag.validity.map(x=>[x.type,x.no,x.validity===null?'':x.validity,x.validity===null?'Tidak cukup data':x.validity>=.3?'Memadai':'Perlu ditinjau'])]);
+sheet('Pengecoh',[['Nomor Soal','Opsi','Jumlah Dipilih','Persentase','Kelompok Atas','Kelompok Bawah','Kesimpulan'],...diag.distractors.map(x=>[x.no,x.option,x.count,Number(x.percent.toFixed(1)),x.upperCount,x.lowerCount,x.effective?'Berfungsi':'Kurang efektif'])]);
+sheet('Kompetensi',[['Kompetensi','Jumlah Peserta','Peserta','Butir Terkait'],...diag.competencies.map(x=>[x.name,x.students.length,x.students.join(', '),x.items.join(', ')])]);
+sheet('Reliabilitas',[['Metode','Koefisien'],[diag.reliabilityName,diag.reliability===null?'':diag.reliability]]);
+let xml=`<?xml version="1.0"?><Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">${sheets.join('')}</Workbook>`;downloadBlob(new Blob([xml],{type:'application/vnd.ms-excel;charset=utf-8'}),`Analisis-${safeName(e.meta.testName)}.xls`)}
+function safeName(s){return String(s||'Ujian').replace(/[^a-z0-9-_]/gi,'-')}
+function downloadBlob(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
+async function backup(){let data=JSON.stringify({app:'AnalisisUlangan',version:1,exams:await store('readonly')},null,2);downloadBlob(new Blob([data],{type:'application/json'}),'Backup-Analisis-Ulangan.json')}
+async function restore(file){if(!file)return;try{let data=JSON.parse(await file.text());if(data.app!=='AnalisisUlangan'||!Array.isArray(data.exams))throw new Error('Format file backup tidak dikenali.');if(!confirm(`Pulihkan ${data.exams.length} data ujian dari file ini? Data yang sudah ada akan tetap dipertahankan dan digabungkan.`))return;for(let e of data.exams){if(!e||!e.id)throw new Error('Ada data ujian yang tidak valid di dalam file.');await store('readwrite',e)}await refresh();alert(`${data.exams.length} data ujian berhasil dipulihkan.`)}finally{$('restore-file').value=''}}
+openDB().then(refresh).catch(()=>alert('Browser tidak mendukung penyimpanan lokal. Gunakan browser modern.'));
+</script>
+
+<style id="v312-upgrade">
+#view-editor.active{display:block!important;position:fixed;inset:3vh 3vw;z-index:30;overflow:auto;margin:0;padding:0;background:rgba(35,25,20,.42);border-radius:20px;box-shadow:0 20px 80px #3b241e55}
+#view-editor.active>.panel{max-width:1100px;margin:2vh auto 4vh;padding:24px;box-shadow:0 18px 55px #42291f38}
+#view-editor .wizard-step[data-wizard-step="5"]{display:none!important}
+#view-editor .wizard-step[data-wizard-step="5"].active{display:block!important}
+#v312-review{display:none}.v312-toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.v312-type-options{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:12px 0}
+.v312-type-options label{display:flex;gap:9px;align-items:center;background:#f3eae1;padding:10px 12px;border-radius:12px;box-shadow:var(--clay-inset);font-weight:650}
+.v312-type-options input{width:18px;height:18px;accent-color:#a96750}
+.v312-status{display:inline-flex;border-radius:20px;padding:5px 9px;font-size:11px;font-weight:800;white-space:nowrap}
+.v312-status.todo{background:#f2deda;color:#a95e57}.v312-status.progress{background:#f5e8ce;color:#98713b}.v312-status.done{background:#dce9dd;color:#557d62}
+.v312-progress{height:7px;background:#e6d9ce;border-radius:10px;overflow:hidden;min-width:90px}.v312-progress span{display:block;height:100%;background:linear-gradient(90deg,#b8755d,#d5a17d)}
+.v312-review-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+.v312-review-card{padding:13px;background:#f3eae1;border-radius:12px;box-shadow:var(--clay-inset)}
+#view-grading .panel{margin-bottom:16px}
+#view-editor .modal-close{float:right}
+#view-editor .wizard-actions{position:sticky;bottom:0;background:#f5eee7;padding:12px;border-radius:12px;z-index:2}
+@media(max-width:600px){#view-editor.active{inset:0;border-radius:0}#view-editor.active>.panel{margin:0;min-height:100%;border-radius:0;padding:14px}}
+@media print{#view-editor{display:none!important}}
+</style>
+<style id="v312-modal-layer-fix">
+/* Dialog pratinjau impor harus berada di atas overlay editor (z-index:30). */
+#import-modal, #score-modal, #detail-modal { z-index: 60 !important; }
+</style>
+<script id="v312-upgrade-script">
+/* V4.0
+ * Catatan versi:
+ * - Pengisian nilai PG dan PG Kompleks membedakan butir belum dinilai dengan butir kosong setelah mulai dikerjakan.
+ * - Butir PG/PG Kompleks yang belum pernah disentuh tidak dianggap salah dan tidak masuk perhitungan.
+ * - Butir yang pernah dipilih lalu dikosongkan dinilai salah dengan skor 0.
+ * - Tampilan pengisian nilai diringkas tanpa tombol "Tidak dijawab" dan keterangan skor otomatis per butir.
+ * - Mempertahankan database lokal dan kompatibilitas data ujian sebelumnya.
+ */
+/* V3.12 compatibility layer: keeps the V3.11 IndexedDB database and record shape. */
+const V312_TYPES=[
+ {id:'pg',name:'Pilihan ganda',weight:40,max:1},
+ {id:'short',name:'Isian singkat',weight:20,max:1},
+ {id:'essay',name:'Esai / Uraian',weight:20,max:1},
+ {id:'pgc',name:'Pilihan ganda kompleks',weight:10,max:1},
+ {id:'tf',name:'Benar atau Salah',weight:5,max:1},
+ {id:'match',name:'Menjodohkan',weight:5,max:1}
+];
+let v312ReturnView='dashboard',v312SaveChain=Promise.resolve(),v312GradingExam=null;
+const v312OldShowView=showView;
+function v312WasAttempted(student,type,index){
+ const saved=student.attempted?.[type]?.[index];
+ if(saved===true||student.marks?.[type]?.[index]==='K')return true;
+ const answer=student.answers?.[type]?.[index];
+ // Backward compatibility: any previously saved non-empty response counts as started.
+ return answer!==undefined&&answer!==null&&String(answer).trim()!=='';
+}
+function v312SetAttempted(student,type,index){
+ student.attempted??={};student.attempted[type]??=[];student.attempted[type][index]=true;
+}
+function v312Status(student,e){
+ const total=(e.types||[]).reduce((n,t)=>n+(Number(t.count)||0),0);let filled=0;
+ (e.types||[]).forEach(t=>{for(let i=0;i<(Number(t.count)||0);i++){
+  const a=student.answers?.[t.id]?.[i];
+  const mark=student.marks?.[t.id]?.[i],score=student.scores?.[t.id]?.[i];
+  const hasAnswer=a!==undefined&&a!==null&&String(a).trim()!=='';
+  const hasScore=score!==undefined&&score!==null&&String(score)!=='';
+  const valid=(t.id==='pgc'||t.id==='pg')?v312WasAttempted(student,t.id,i):(t.id==='match'?(hasAnswer&&hasScore):(hasAnswer||hasScore||mark==='B'||mark==='S'||mark==='K'));
+  if(valid)filled++;
+ }});
+ return {total,filled,state:!filled?'Belum Diisi':filled>=total&&total?'Selesai':'Sedang Diisi'};
+}
+function v312StatusHTML(s,e){let x=v312Status(s,e),cls=x.state==='Selesai'?'done':x.state==='Sedang Diisi'?'progress':'todo';return `<span class="v312-status ${cls}">${x.state}</span><div class="muted" style="font-size:11px;margin-top:4px">${x.filled} dari ${x.total} butir</div><div class="v312-progress" style="margin-top:5px"><span style="width:${x.total?x.filled/x.total*100:0}%"></span></div>`}
+function v312AddGradingPage(){
+ if($('view-grading'))return;
+ const nav=$('analysis-submenu');
+ if(nav){let b=document.createElement('button');b.dataset.view='grading';b.innerHTML='<span class="subdot">✎</span><span>Pengisian Nilai</span>';nav.insertBefore(b,nav.children[1]||null);b.onclick=()=>showView('grading')}
+ const section=document.createElement('section');section.id='view-grading';section.className='view';
+ section.innerHTML=`<div class="panel"><div class="panelhead"><div><h3>Pengisian Nilai</h3><div class="muted" style="font-size:12px">Pilih ujian, lalu lanjutkan pengisian jawaban peserta.</div></div><select id="v312-grading-select" style="max-width:330px" onchange="v312GradingExam=this.value;v312RenderGrading()"></select></div><div id="v312-grading-summary"></div><div id="v312-grading-list"></div></div>`;
+ $('view-settings').parentNode.insertBefore(section,$('view-settings'));
+}
+function showView(name){
+ if(name==='editor'){
+  v312ReturnView=document.querySelector('.view.active:not(#view-editor)')?.id?.replace('view-','')||v312ReturnView;
+  document.querySelectorAll('.view').forEach(v=>{if(v.id!=='view-editor')v.classList.remove('active')});
+  $('view-editor').classList.add('active');$('page-title').textContent='Buat / Edit Ujian';
+  return;
+ }
+ document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+ const target=$('view-'+name);if(target)target.classList.add('active');
+ document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
+ $('page-title').textContent=({dashboard:'Dashboard',exams:'Daftar Ujian',report:'Hasil Analisis',settings:'Pengaturan',grading:'Pengisian Nilai'})[name]||'Dashboard';
+ if(name==='dashboard')renderDashboard();if(name==='exams')renderExams();if(name==='report')renderReport();if(name==='grading')v312RenderGrading();
+}
+function newExam(){
+ current={id:uid(),meta:{},types:JSON.parse(JSON.stringify(TYPES)),options:4,correctScore:1,wrongScore:0,keys:{},students:[],updated:Date.now()};
+ fillEditor();$('editor-title').textContent='Buat ujian baru';v312ReturnView=document.querySelector('.view.active:not(#view-editor)')?.id?.replace('view-','')||'dashboard';showView('editor');
+}
+function editExam(id){let found=exams.find(e=>e.id===id);if(!found)return;current=structuredClone(found);fillEditor();$('editor-title').textContent='Edit ujian';showView('editor')}
+function v312CloseEditor(){if(current&&exams.some(e=>e.id===current.id)){current=exams.find(e=>e.id===current.id)}showView(v312ReturnView||'exams')}
+function v312EnsureTypeUI(){
+ const host=$('type-config')?.parentElement?.parentElement;if(!host||$('v312-type-options'))return;
+ const wrap=document.createElement('div');wrap.innerHTML='<div class="sectiontitle">Pilih jenis soal yang digunakan</div><div class="v312-type-options" id="v312-type-options"></div>';
+ host.parentNode.insertBefore(wrap,host);
+}
+function renderTypeConfig(){
+ if(!Array.isArray(current.types))current.types=[];
+ const available=V312_TYPES.concat((current.types||[]).filter(t=>!V312_TYPES.some(x=>x.id===t.id)));
+ v312EnsureTypeUI();
+ $('v312-type-options').innerHTML=available.map(t=>`<label><input type="checkbox" ${current.types.some(x=>x.id===t.id)?'checked':''} onchange="v312ToggleType('${t.id}',this.checked)"><span>${esc(t.name)}</span></label>`).join('');
+ $('type-config').innerHTML=current.types.map(t=>`<tr><td><b>${esc(t.name)}</b></td><td><input type="number" min="0" max="300" value="${t.count||0}" onchange="typeChange('${t.id}','count',this.value)"></td><td><input type="number" min="0" max="100" value="${t.weight??0}" onchange="typeChange('${t.id}','weight',this.value)"></td><td><input type="number" value="${v312PerItem(t).toFixed(2)}" readonly title="Dihitung otomatis dari bobot, skala, dan jumlah butir"></td></tr>`).join('')||'<tr><td colspan="4">Pilih minimal satu jenis soal di atas.</td></tr>';
+}
+function v312PerItem(t){let scale=Number($('scale')?.value||current?.meta?.scale||100),count=Number(t.count)||0;return count>0?(Number(t.weight)||0)/100*scale/count:0}
+function v312ToggleType(id,on){
+ if(on){let t=V312_TYPES.find(x=>x.id===id);if(t&&!current.types.some(x=>x.id===id))current.types.push({...t,count:0});}
+ else{let t=current.types.find(x=>x.id===id);if(t&&t.count&& !confirm(`Hapus jenis soal ${t.name} dari konfigurasi? Jawaban terkait akan tetap tersimpan di data, tetapi tidak masuk analisis.`)){$('v312-type-options').querySelector(`input[onchange*="${id}"]`).checked=true;return;}current.types=current.types.filter(x=>x.id!==id)}
+ renderTypeConfig();renderKeys();renderScores();
+}
+function typeChange(id,k,v){let t=current.types.find(t=>t.id===id);if(t)t[k]=Math.max(0,Number(v)||0);if(k==='count'){t.count=Math.min(300,Math.floor(t.count));renderKeys();renderScores()}renderTypeConfig()}
+function saveConfig(){
+ let m={};['school','className','testName','topic','teacher','nip','semester','testDate','scale','kkm'].forEach(k=>m[k]=$(k).value);
+ m.subject=editorValue('subject');m.year=editorValue('year');
+ if(!m.testName.trim()){alert('Nama ujian wajib diisi.');return false}
+ const sum=current.types.reduce((s,t)=>s+(Number(t.weight)||0),0),active=current.types.filter(t=>t.count>0);
+ if(!active.length)return alert('Atur jumlah minimal satu butir soal.'),false;
+ if(Math.abs(sum-100)>.001)return alert(`Total bobot harus tepat 100%. Saat ini ${sum}%.`),false;
+ current.meta=m;current.options=+$('options').value;current.correctScore=1;current.wrongScore=0;
+ current.types.forEach(t=>{t.count=Math.max(0,Math.min(300,Math.floor(Number(t.count)||0)));t.max=v312PerItem(t)});
+ current.keys=current.keys||{};
+ current.types.forEach(t=>{current.keys[t.id]??=[];for(let i=0;i<t.count;i++){current.keys[t.id][i]??={};current.keys[t.id][i].max=t.max}});
+ current.updated=Date.now();renderKeys();renderStudents();renderScores();return true;
+}
+function renderKeys(){
+ let parts=[];current.types.forEach(t=>{if(!t.count)return;parts.push(`<div style="margin:10px 0"><b>${esc(t.name)}</b><div class="tablewrap" style="margin-top:8px"><table><thead><tr><th>No</th><th>Kunci / skor maksimal</th><th>Kompetensi / indikator</th></tr></thead><tbody>${Array.from({length:t.count},(_,i)=>`<tr><td>${i+1}</td><td>${(t.id==='pg'||t.id==='pgc')?`<div class="answer-buttons key-answer-buttons" role="group" aria-label="${t.id==='pgc'?'Pilih beberapa kunci jawaban':'Pilih satu kunci jawaban'} nomor ${i+1}">${'ABCDE'.slice(0,current.options||4).split('').map(a=>{let saved=current.keys[t.id]?.[i]?.answer??'';let selected=t.id==='pgc'?String(saved).split(/\s*,\s*/).filter(Boolean).includes(a):saved===a;return `<button type="button" class="answer-choice ${selected?'selected':''}" aria-pressed="${selected?'true':'false'}" onclick="v312KeyAnswer('${t.id}',${i},'${a}',this)">${a}</button>`}).join('')}</div>`:t.id==='tf'?`<select onchange="setKey('${t.id}',${i},'answer',this.value)"><option value="">Pilih kunci</option><option value="B" ${current.keys[t.id]?.[i]?.answer==='B'?'selected':''}>Benar</option><option value="S" ${current.keys[t.id]?.[i]?.answer==='S'?'selected':''}>Salah</option></select>`:`<span class="pill">Skor maks. ${v312PerItem(t).toFixed(2)}</span>`}</td><td><input value="${esc(current.keys[t.id]?.[i]?.competency||'')}" placeholder="Kemampuan yang diukur" onchange="setKey('${t.id}',${i},'competency',this.value)"></td></tr>`).join('')}</tbody></table></div></div>`)});$('key-area').innerHTML=parts.join('')||'<p class="muted">Pilih jenis dan jumlah butir soal terlebih dahulu.</p>';
+}
+function setWizardStep(n){
+ wizardStep=Math.max(1,Math.min(5,n));
+ document.querySelectorAll('[data-wizard-step]').forEach(el=>el.classList.toggle('active',Number(el.dataset.wizardStep)===wizardStep));
+ document.querySelectorAll('.wizard-step-indicator').forEach(el=>{let k=Number(el.dataset.step);el.classList.toggle('active',k===wizardStep);el.classList.toggle('done',k<wizardStep)});
+ $('wizard-prev').disabled=wizardStep===1;$('wizard-next').textContent=wizardStep===5?'Simpan Ujian ✓':'Selanjutnya →';$('wizard-step-label').textContent='Langkah '+wizardStep+' dari 5';
+ if(wizardStep===5)v312RenderReview();
+}
+function wizardNext(){
+ if(wizardStep===1){if(!$('testName').value.trim())return alert('Nama ujian wajib diisi.');setWizardStep(2);return}
+ if(wizardStep===2){if(!saveConfig())return;setWizardStep(3);return}
+ if(wizardStep===3){setWizardStep(4);return}
+ if(wizardStep===4){if(!(current.students||[]).some(s=>s.name.trim()))return alert('Tambahkan minimal satu peserta dengan nama.');setWizardStep(5);return}
+ v312SaveExam();
+}
+function v312RenderReview(){
+ let host=$('v312-review');if(!host){host=document.createElement('div');host.id='v312-review';document.querySelector('[data-wizard-step="5"]').appendChild(host)}
+ const panel=document.querySelector('[data-wizard-step="5"]');if(panel&&panel.firstElementChild?.id!=='v312-review')panel.innerHTML='<div id="v312-review"></div>';
+ const m=current.meta||{},types=current.types.filter(t=>t.count);
+ host.innerHTML=`<div class="sectiontitle">Ringkasan pemeriksaan ujian</div><div class="v312-review-grid"><div class="v312-review-card"><small>Nama ujian</small><b style="display:block">${esc(m.testName||$('testName').value)}</b></div><div class="v312-review-card"><small>Mata pelajaran / kelas</small><b style="display:block">${esc(m.subject||editorValue('subject'))} · ${esc(m.className||$('className').value)}</b></div><div class="v312-review-card"><small>Jumlah peserta</small><b style="display:block">${current.students.filter(s=>s.name.trim()).length} peserta</b></div><div class="v312-review-card"><small>Skala nilai / KKM</small><b style="display:block">0–${esc(m.scale||$('scale').value)} · ${esc(m.kkm||$('kkm').value)}</b></div></div><div class="tablewrap" style="margin-top:14px"><table><thead><tr><th>Jenis soal</th><th>Jumlah butir</th><th>Bobot</th><th>Skor maksimal / butir</th></tr></thead><tbody>${types.map(t=>`<tr><td>${esc(t.name)}</td><td>${t.count}</td><td>${t.weight}%</td><td>${v312PerItem(t).toFixed(2)}</td></tr>`).join('')}</tbody></table></div><div class="notice">Periksa kembali identitas, konfigurasi soal, kunci jawaban, dan peserta. Penyimpanan menggunakan database lokal V3.11 yang sama.</div><div class="actions"><button class="btn-light" onclick="v312CloseEditor()">Batal</button><button class="btn-primary" onclick="v312SaveExam()">Simpan Ujian</button></div>`;
+}
+async function v312SaveExam(){
+ if(!current.meta?.testName)saveConfig();
+ current.students=(current.students||[]).filter(s=>s.name.trim());
+ current.types.forEach(t=>{t.max=v312PerItem(t);current.keys[t.id]??=[];for(let i=0;i<t.count;i++){current.keys[t.id][i]??={};current.keys[t.id][i].max=t.max}});
+ current.updated=Date.now();await store('readwrite',current);await refresh();alert('Ujian berhasil disimpan. Pengisian nilai dapat dilakukan melalui menu Pengisian Nilai.');showView('exams');
+}
+function examRow(e){
+ const prog=(e.students||[]).map(s=>v312Status(s,e)),done=prog.filter(x=>x.state==='Selesai').length;
+ return `<div class="examitem"><div><h4>${esc(e.meta.testName||'Ujian tanpa nama')} <span class="pill">${esc(e.meta.subject||'Mapel belum diisi')}</span></h4><p>${esc(e.meta.className||'')} · ${(e.students||[]).length} peserta · ${e.meta.testDate||'Tanggal belum diisi'} · Progres ${done}/${prog.length} selesai</p></div><div class="toolbar"><button class="btn-primary btn-small" onclick="v312GoGrade('${e.id}')">Isi Nilai</button><button class="btn-light btn-small" onclick="v312ReportExam='${e.id}';showView('report')" >Lihat Analisis</button><button class="btn-light btn-small" onclick="editExam('${e.id}')">Edit Ujian</button><button class="btn-danger btn-small" onclick="deleteExam('${e.id}')">Hapus</button></div></div>`;
+}
+function v312GoGrade(id){v312GradingExam=id;showView('grading');$('v312-grading-select').value=id;v312RenderGrading()}
+function v312RenderGrading(){
+ const sel=$('v312-grading-select');if(!sel)return;
+ sel.innerHTML=exams.map(e=>`<option value="${e.id}">${esc(e.meta.testName||'Ujian')} — ${esc(e.meta.className||'')}</option>`).join('');
+ let e=exams.find(x=>x.id===(v312GradingExam||sel.value))||exams[0];if(!e){$('v312-grading-list').innerHTML='<div class="empty">Belum ada ujian. Buat ujian melalui tombol Buat Ujian.</div>';return}
+ v312GradingExam=e.id;sel.value=e.id;let states=(e.students||[]).map(s=>v312Status(s,e));
+ $('v312-grading-summary').innerHTML=`<div class="cards"><div class="card"><div class="statlabel">Jumlah peserta</div><div class="statnum">${states.length}</div></div><div class="card"><div class="statlabel">Belum diisi</div><div class="statnum">${states.filter(x=>x.state==='Belum Diisi').length}</div></div><div class="card"><div class="statlabel">Sedang diisi</div><div class="statnum">${states.filter(x=>x.state==='Sedang Diisi').length}</div></div><div class="card"><div class="statlabel">Selesai</div><div class="statnum">${states.filter(x=>x.state==='Selesai').length}</div></div></div>`;
+ let graded=calc(e).per;$('v312-grading-list').innerHTML=`<div class="tablewrap"><table><thead><tr><th>No</th><th>Nama peserta</th><th>Progres</th><th>Status</th><th>Aksi</th><th>Nilai</th><th>Detail</th></tr></thead><tbody>${(e.students||[]).map((s,i)=>{let p=graded.find(x=>x.student.id===s.id);return `<tr><td>${i+1}</td><td><b>${esc(s.name)}</b></td><td>${v312StatusHTML(s,e)}</td><td>${v312Status(s,e).state}</td><td><button class="btn-primary btn-small" onclick="v312OpenScore('${e.id}','${s.id}')">Isi / Lanjutkan</button></td><td><b>${p?p.total.toFixed(2):'0.00'}</b></td><td><button class="btn-light btn-small" onclick="showStudentDetail('${e.id}','${s.id}')">Detail</button></td></tr>`}).join('')}</tbody></table></div>`;
+}
+function v312OpenScore(eid,sid){current=exams.find(e=>e.id===eid);if(!current)return;openScoreModal(sid)}
+function openScoreModal(id){
+ scoreModalStudentId=id;let s=current.students.find(x=>x.id===id);if(!s)return;
+ $('score-modal-title').textContent='Isi nilai — '+(s.name||'Peserta');
+ $('score-modal-body').innerHTML=current.types.filter(t=>t.count).map(t=>`<div style="margin:14px 0"><h4>${esc(t.name)} <span class="pill">Skor maks. ${v312PerItem(t).toFixed(2)} / butir</span></h4><div class="tablewrap"><table><thead><tr><th>No.</th><th>${t.id==='pg'?'Jawaban':t.id==='tf'?'Pernyataan':'Respons / nilai'}</th><th>Status butir</th></tr></thead><tbody>${Array.from({length:t.count},(_,i)=>{let val=s.answers?.[t.id]?.[i]??'';let key=current.keys?.[t.id]?.[i]?.answer??'';let field=t.id==='pg'?`<div class="answer-buttons" role="group" aria-label="Pilihan jawaban nomor ${i+1}">${'ABCDE'.slice(0,current.options||4).split('').map(a=>`<button type="button" class="answer-choice ${val===a?'selected':''}" aria-pressed="${val===a?'true':'false'}" onclick="v312PGAnswer('${id}','${t.id}',${i},'${a}',this)">${a}</button>`).join('')}</div>`:t.id==='short'?`<div class="answer-buttons" role="group" aria-label="Penilaian isian singkat nomor ${i+1}"><button type="button" class="answer-choice ${val==='B'?'selected':''}" onclick="v312ShortMark('${id}',${i},'B',this)">B</button><button type="button" class="answer-choice ${val==='S'?'selected':''}" onclick="v312ShortMark('${id}',${i},'S',this)">S</button></div>`:t.id==='tf'?`<div style="display:flex;gap:14px;flex-wrap:wrap"><label class="mark-check"><input class="mark-checkbox" type="checkbox" ${val==='B'?'checked':''} onchange="v312TFMark('${id}','${t.id}',${i},'B',this.checked)"> B · Benar</label><label class="mark-check"><input class="mark-checkbox" type="checkbox" ${val==='S'?'checked':''} onchange="v312TFMark('${id}','${t.id}',${i},'S',this.checked)"> S · Salah</label></div>`:t.id==='pgc'?`<div class="answer-buttons" role="group" aria-label="Pilih lebih dari satu jawaban nomor ${i+1}">${'ABCDE'.slice(0,current.options||4).split('').map(a=>`<button type="button" class="answer-choice ${(String(val).split(/\s*,\s*/).filter(Boolean).includes(a))?'selected':''}" aria-pressed="${String(val).split(/\s*,\s*/).filter(Boolean).includes(a)?'true':'false'}" onclick="v312PGCAnswer('${id}',${i},'${a}',this)">${a}</button>`).join('')}</div>`:t.id==='match'?`<input value="${esc(val)}" placeholder="Tuliskan pasangan jawaban" onchange="v312Answer('${id}','${t.id}',${i},this.value)"><input style="margin-top:5px" type="number" min="0" max="${v312PerItem(t)}" step=".01" placeholder="Skor yang diperoleh" value="${s.scores?.[t.id]?.[i]??''}" onchange="v312Score('${id}','${t.id}',${i},this.value)">`:`<input type="number" min="0" max="${v312PerItem(t)}" step=".01" placeholder="Skor yang diperoleh" value="${val}" onchange="v312Answer('${id}','${t.id}',${i},this.value)">`;return `<tr><td>${i+1}</td><td>${field}</td><td><span id="v312-item-${id}-${t.id}-${i}" class="pill">${(['pg','pgc'].includes(t.id)&&!v312WasAttempted(s,t.id,i))?'Belum dinilai':(['pg','pgc'].includes(t.id)&&String(val).trim()==='')?'Salah':val!==''?'Terisi':'Kosong'}</span></td></tr>`}).join('')}</tbody></table></div></div>`).join('')||'<p class="muted">Belum ada butir soal.</p>';
+ $('score-modal').style.display='flex';
+}
+
+function v312MarkUnanswered(id,t,q){
+ const s=current.students.find(x=>x.id===id);if(!s)return;
+ s.answers??={};s.answers[t]??=[];s.answers[t][q]='';
+ s.marks??={};s.marks[t]??=[];s.marks[t][q]='K';
+ v312PersistAndRefresh(id,t,q);
+ const badge=$(`v312-item-${id}-${t}-${q}`);if(badge)badge.textContent='Tidak dijawab';
+ const row=badge?.closest('tr');if(row){row.querySelectorAll('.answer-choice').forEach(b=>{b.classList.remove('selected');b.setAttribute('aria-pressed','false')});const btn=row.querySelector('button.btn-light');if(btn)btn.textContent='✓ Tidak dijawab'}
+}
+
+function v312PGAnswer(id,t,q,v,button){
+ const s=current.students.find(x=>x.id===id);if(!s)return;
+ s.answers??={};s.answers[t]??=[];s.answers[t][q]=v;v312SetAttempted(s,t,q);s.marks??={};if(s.marks[t])s.marks[t][q]='';
+ const group=button?.parentElement;
+ if(group)group.querySelectorAll('.answer-choice').forEach(b=>{const selected=b.textContent.trim()===v;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',selected?'true':'false')});
+ v312PersistAndRefresh(id,t,q);
+}
+function v312ShortMark(id,q,mark,button){
+ const s=current.students.find(x=>x.id===id);if(!s)return;s.answers??={};s.answers.short??=[];s.answers.short[q]=s.answers.short[q]===mark?'':mark;
+ const value=s.answers.short[q]||'',group=button?.parentElement;if(group)group.querySelectorAll('.answer-choice').forEach(b=>{const active=b.textContent.trim()===value;b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false')});v312PersistAndRefresh(id,'short',q)
+}
+function v312PGCScore(e,q,id){
+ const s=e.students.find(x=>x.id===id),t=e.types.find(x=>x.id==='pgc')||{max:1},key=e.keys?.pgc?.[q]||{},max=Number(key.max??t.max??1)||0;
+ const correct=String(key.answer||'').split(/\s*,\s*/).filter(Boolean),chosen=String(s?.answers?.pgc?.[q]||'').split(/\s*,\s*/).filter(Boolean),hit=chosen.filter(a=>correct.includes(a)).length,got=correct.length?Math.max(0,Math.min(max,max*hit/correct.length)):0;
+ return got.toFixed(2)+' / '+max.toFixed(2);
+}
+function v312PGCAnswer(id,q,option,button){
+ const s=current.students.find(x=>x.id===id);if(!s)return;
+ s.answers??={};s.answers.pgc??=[];v312SetAttempted(s,'pgc',q);s.marks??={};if(s.marks.pgc)s.marks.pgc[q]='';
+ const selected=String(s.answers.pgc[q]??'').split(/\s*,\s*/).filter(Boolean);
+ const next=selected.includes(option)?selected.filter(x=>x!==option):selected.concat(option).sort();
+ s.answers.pgc[q]=next.join(', ');
+ const group=button?.parentElement;
+ if(group)group.querySelectorAll('.answer-choice').forEach(b=>{const active=next.includes(b.textContent.trim());b.classList.toggle('selected',active);b.setAttribute('aria-pressed',active?'true':'false')});
+ v312PersistAndRefresh(id,'pgc',q);
+ const badge=$(`v312-pgc-score-${id}-${q}`);if(badge)badge.textContent=v312PGCScore(current,q,id);
+}
+function v312Answer(id,t,q,v){let s=current.students.find(x=>x.id===id);if(!s)return;s.answers??={};s.answers[t]??=[];s.answers[t][q]=v===''?'':(['pg','tf'].includes(t)?v:(['pgc','match'].includes(t)?v:Number(v)));if(t==='pgc'||t==='match'){}v312PersistAndRefresh(s.id,t,q)}
+function v312TFMark(id,t,q,mark,checked){let s=current.students.find(x=>x.id===id);if(!s)return;s.answers??={};s.answers[t]??=[];s.answers[t][q]=checked?mark:'';openScoreModal(id);v312PersistAndRefresh(id,t,q)}
+function v312Score(id,t,q,v){let s=current.students.find(x=>x.id===id);if(!s)return;s.scores??={};s.scores[t]??=[];s.scores[t][q]=v===''?'':Number(v);v312PersistAndRefresh(s.id,t,q)}
+function v312PersistAndRefresh(sid,t,q){
+ const s=current.students.find(x=>x.id===sid);if(!s)return;
+ const badge=$(`v312-item-${sid}-${t}-${q}`);if(badge){let a=s.answers?.[t]?.[q],score=s.scores?.[t]?.[q];badge.textContent=(['pg','pgc'].includes(t)&&!v312WasAttempted(s,t,q))?'Belum dinilai':(['pg','pgc'].includes(t)&&String(a??'').trim()==='')?'Salah':(a!==undefined&&a!==''||score!==undefined&&score!=='')?'Terisi':'Kosong'}
+ current.updated=Date.now();const snapshot=structuredClone(current);
+ v312SaveChain=v312SaveChain.then(()=>store('readwrite',snapshot)).then(()=>refresh()).catch(err=>{console.error(err);alert('Penyimpanan otomatis gagal: '+err.message)});
+}
+function saveScoreModal(){v312SaveChain.then(()=>{closeScoreModal();renderScores();if($('view-grading')?.classList.contains('active'))v312RenderGrading();alert('Perubahan nilai telah disimpan.')})}
+function closeScoreModal(){$('score-modal').style.display='none';scoreModalStudentId=null;if($('view-grading')?.classList.contains('active'))v312RenderGrading()}
+function renderScores(){let students=current.students||[];$('scores-area').innerHTML=`<div class="notice">Pengisian nilai tersedia pada menu khusus <b>Pengisian Nilai</b>. Jawaban akan tersimpan otomatis setiap kali berubah.</div><div class="tablewrap"><table><thead><tr><th>No</th><th>Nama peserta</th><th>Progres</th><th>Status</th><th>Aksi</th></tr></thead><tbody>${students.map((s,i)=>`<tr><td>${i+1}</td><td>${esc(s.name||'(nama belum diisi)')}</td><td>${v312StatusHTML(s,current)}</td><td>${v312Status(s,current).state}</td><td><button class="btn-primary btn-small" onclick="v312GoGrade('${current.id}')">Isi Nilai</button></td></tr>`).join('')}</tbody></table></div>`}
+function saveAll(){return v312SaveExam()}
+function renderExams(){$('exam-list').innerHTML=exams.length?exams.map(examRow).join(''):`<div class="empty"><div class="big">▤</div><b>Belum ada riwayat ujian</b><p>Ujian yang disimpan akan muncul di sini.</p><button class="btn-primary" onclick="newExam()">Buat ujian pertama</button></div>`}
+function renderReport(){let select=$('report-select');select.innerHTML=exams.map(e=>`<option value="${e.id}" ${current?.id===e.id?'selected':''}>${esc(e.meta.testName)} — ${esc(e.meta.className)}</option>`).join('');let e=exams.find(x=>x.id===select.value)||current||exams[0];if(!e){$('report-content').innerHTML='<div class="empty"><b>Belum ada hasil analisis</b><p>Buat ujian dan masukkan data peserta terlebih dahulu.</p><button class="btn-primary" onclick="newExam()">Buat Ujian</button></div>';return}current=e;select.value=e.id;renderReportContent(e)}
+function selectReport(id){current=exams.find(e=>e.id===id);if(current)renderReportContent(current)}
+
+function calc(e){
+ let students=e.students||[],types=e.types||[],scale=Number(e.meta.scale)||100,kkm=Number(e.meta.kkm)||0;
+ let per=students.map(s=>({student:s,byType:{},total:0})),itemStats=[];
+ types.forEach(t=>{
+  if(!t.count)return;
+  let maxs=Array.from({length:t.count},(_,i)=>Number(e.keys?.[t.id]?.[i]?.max??t.max??v312PerItem(t))||0);
+  let scores=per.map(p=>Array.from({length:t.count},(_,i)=>{
+   let key=e.keys?.[t.id]?.[i]||{},ans=p.student.answers?.[t.id]?.[i],manual=p.student.scores?.[t.id]?.[i];
+   if(t.id==='pg')return !v312WasAttempted(p.student,'pg',i)?null:(ans!==undefined&&ans!==''&&ans===key.answer?maxs[i]:0);
+   if(t.id==='tf')return ans!==undefined&&ans!==''&&ans===key.answer?maxs[i]:0;
+   if(t.id==='short')return ans==='B'?maxs[i]:0;
+   if(t.id==='pgc'){if(!v312WasAttempted(p.student,'pgc',i))return null;const correct=String(key.answer||'').split(/\s*,\s*/).filter(Boolean).sort();const chosen=String(ans||'').split(/\s*,\s*/).filter(Boolean).sort();if(!correct.length||!chosen.length)return 0;const hit=chosen.filter(a=>correct.includes(a)).length;return Math.max(0,Math.min(maxs[i],maxs[i]*hit/correct.length));}
+   if(t.id==='match'&&manual!==undefined&&manual!=='')return Math.max(0,Math.min(maxs[i],Number(manual)||0));
+   return Math.max(0,Math.min(maxs[i],ans===''||ans==null?0:Number(ans)||0));
+  }));
+  let raw=scores.map(row=>row.reduce((a,b)=>a+(b==null?0:b),0)),rawMax=maxs.reduce((a,b)=>a+b,0);
+  per.forEach((p,i)=>{
+   const eligibleMax=maxs.reduce((sum,mx,j)=>sum+((scores[i][j]===null)?0:mx),0);
+   p.byType[t.id]=eligibleMax?raw[i]/eligibleMax:0;
+  });
+  let itemRows=Array.from({length:t.count},(_,i)=>{
+   let vals=scores.map(r=>r[i]),mx=maxs[i]||1,mean=vals.reduce((a,b)=>a+b,0)/(vals.length||1),p=mean/mx;
+   let eligible=per.map((x,j)=>({score:raw[j],v:scores[j][i]})).filter(x=>x.v!==null).sort((a,b)=>b.score-a.score),g=Math.max(1,Math.ceil(eligible.length*.27)),up=eligible.slice(0,g),lo=eligible.slice(-g);
+   let d=up.length&&lo.length?(up.reduce((a,x)=>a+x.v/mx,0)/up.length)-(lo.reduce((a,x)=>a+x.v/mx,0)/lo.length):0;
+   let conclusion=p>=.3&&p<=.7&&d>=.3?'Dipertahankan':d<0?'Perlu ditinjau':p>.85||p<.15||d<.2?'Direvisi':'Dipertahankan',options={};
+   if(t.id==='pg')'ABCDE'.slice(0,e.options||4).split('').forEach(a=>options[a]=vals.filter((v,j)=>students[j].answers?.pg?.[i]===a).length);
+   return {no:i+1,mean,p,d,diff:p>=.7?'Mudah':p>=.3?'Sedang':'Sukar',disc:d>=.4?'Sangat baik':d>=.3?'Baik':d>=.2?'Cukup':d>=0?'Jelek':'Negatif',conclusion,options,competency:e.keys?.[t.id]?.[i]?.competency||'',validity:null};
+  });
+  itemStats.push({type:t,items:itemRows,maxs,scores});
+ });
+ let weightSum=types.reduce((s,t)=>s+(+t.weight||0),0);
+ per.forEach(p=>{p.total=weightSum?types.reduce((s,t)=>s+(+t.weight||0)*(p.byType[t.id]||0),0)/weightSum*scale:0;p.status=p.total>=kkm?'Tuntas':'Belum tuntas'});
+ let vals=per.map(p=>p.total),mean=vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:0;
+ return {per,itemStats,mean,highest:Math.max(0,...vals),lowest:vals.length?Math.min(...vals):0,passed:per.filter(p=>p.status==='Tuntas').length,failed:per.filter(p=>p.status==='Belum tuntas').length,scale,kkm};
+}
+
+
+function showStudentDetail(examId,studentId){
+ const e=exams.find(x=>x.id===examId);if(!e)return;const student=(e.students||[]).find(x=>x.id===studentId);if(!student)return;
+ $('detail-title').textContent=student.name;$('detail-subtitle').textContent=(e.meta.testName||'Ujian')+' · '+(e.meta.className||'');
+ const groups=[];e.types.filter(t=>t.count>0).forEach(t=>{let items=[];for(let i=0;i<t.count;i++){
+  const key=e.keys?.[t.id]?.[i]||{},ans=student.answers?.[t.id]?.[i],max=Number(key.max??t.max)||0;
+  if(t.id==='pg'||t.id==='tf'){
+   if(v312WasAttempted(student,'pg',i)&&(!ans||ans!==key.answer))items.push({no:i+1,answer:ans||'Tidak dijawab',expected:key.answer||'Kunci belum diisi',kind:'wrong'});
+  }else if(t.id==='short'){
+   if(ans!=='B')items.push({no:i+1,answer:ans||'Tidak diisi',expected:'B',kind:'wrong'});
+  }else if(t.id==='pgc'){
+   const correct=String(key.answer||'').split(/\s*,\s*/).filter(Boolean),chosen=String(ans||'').split(/\s*,\s*/).filter(Boolean),hit=chosen.filter(x=>correct.includes(x)).length,got=correct.length?Math.max(0,Math.min(max,max*hit/correct.length)):0;
+   if(v312WasAttempted(student,'pgc',i)&&got<max)items.push({no:i+1,answer:ans||'Tidak diisi',expected:correct.join(', ')||'Kunci belum diisi',kind:'pgc',score:got,max});
+  }else if(t.id==='match'){
+   const score=Number(student.scores?.[t.id]?.[i])||0;if(score<max)items.push({no:i+1,answer:ans||'Tidak diisi',expected:max,kind:'partial',score,max});
+  }else{
+   const score=Number(ans)||0;if(score<max)items.push({no:i+1,answer:ans===''||ans==null?'Tidak diisi':score,expected:max,kind:'partial'});
+  }
+ }groups.push({name:t.name,items})});
+ const total=groups.reduce((n,g)=>n+g.items.length,0);
+ $('detail-body').innerHTML=`<div class="notice">${total?`Ditemukan <b>${total} butir</b> yang salah, kosong, atau belum mencapai skor maksimal.`:'Semua butir memperoleh jawaban benar atau skor maksimal.'}</div>`+groups.map(g=>`<div class="detail-group"><h4>${esc(g.name)} · ${g.items.length} butir</h4>${g.items.length?`<div class="detail-list">${g.items.map(it=>`<div class="detail-chip"><b>No. ${it.no}</b>${it.kind==='wrong'?`Jawaban: ${esc(it.answer)} · Kunci: ${esc(it.expected)}`:it.kind==='pgc'?`Jawaban: ${esc(it.answer)} · Kunci: ${esc(it.expected)} · Skor: ${Number(it.score).toFixed(2)} / ${Number(it.max).toFixed(2)}`:`Skor: ${esc(it.answer)} / ${esc(it.expected)}`}</div>`).join('')}</div>`:'<div class="detail-chip detail-ok">Tidak ada kesalahan / skor belum maksimal</div>'}</div>`).join('');
+ $('detail-modal').style.display='flex';
+}
+
+function v312Install(){
+ v312AddGradingPage();
+ const nav=$('analysis-submenu');if(nav){nav.style.display='none';$('analysis-menu-toggle').setAttribute('aria-expanded','false')}
+ const editor=$('view-editor');if(editor&&!editor.querySelector('.modal-close')){let b=document.createElement('button');b.className='btn-light modal-close';b.textContent='✕ Tutup';b.onclick=v312CloseEditor;editor.querySelector('.panelhead').appendChild(b)}
+ const prev=$('wizard-prev');if(prev)prev.onclick=()=>{if(wizardStep>1)setWizardStep(wizardStep-1)};
+ document.querySelectorAll('.nav button[data-view]').forEach(b=>b.onclick=()=>{if(b.dataset.view==='grading')v312GradingExam=null;showView(b.dataset.view)});
+}
+document.addEventListener('DOMContentLoaded',v312Install);
+setTimeout(v312Install,0);
+
+// Cloud sync: explicit migration; IndexedDB remains the local source of truth.
+const CLOUD_URL='https://kjtjrcyakokftxprayny.supabase.co';
+const CLOUD_KEY='sb_publishable_3zh6ZP2Twl1su8apveM3pw_CgDqo8mi';
+let cloudClient=null,cloudUser=null;
+function cloudMsg(t){const el=document.getElementById('cloud-message');if(el)el.textContent=t}
+function cloudInit(){if(!window.supabase){cloudMsg('Koneksi library Supabase belum tersedia. Periksa internet.');return}cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY);cloudClient.auth.onAuthStateChange((event,session)=>{cloudUser=session?.user||null;cloudRenderStatus();});cloudClient.auth.getSession().then(({data})=>{cloudUser=data.session?.user||null;cloudRenderStatus()})}
+function cloudRenderStatus(){const el=document.getElementById('cloud-status');if(el)el.textContent=cloudUser?('Masuk: '+cloudUser.email):'Belum masuk'}
+async function cloudSignIn(){if(!cloudClient)return cloudInit();const email=document.getElementById('cloud-email').value.trim();if(!email)return cloudMsg('Masukkan alamat email.');const {error}=await cloudClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});cloudMsg(error?error.message:'Tautan masuk telah dikirim. Periksa email (termasuk folder spam).')}
+async function cloudSignOut(){if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;cloudRenderStatus();cloudMsg('Anda telah keluar.')}
+async function cloudUploadLocal(){if(!cloudUser)return cloudMsg('Masuk terlebih dahulu.');const local=await store('readonly');if(!local.length)return cloudMsg('Belum ada ujian lokal.');let sent=0;for(const e of local){const row={owner_id:cloudUser.id,title:e.meta?.testName||'Ujian',data:e,updated_at:new Date().toISOString()};if(e.cloud_id)row.id=e.cloud_id;const {data,error}=await cloudClient.from('exams').upsert(row,{onConflict:'id'}).select('id').single();if(error)return cloudMsg('Gagal mengirim: '+error.message);if(data?.id&&!e.cloud_id){e.cloud_id=data.id;await store('readwrite',e)}sent++}await refresh();cloudMsg(sent+' ujian lokal berhasil dikirim ke cloud.')}
+async function cloudDownload(){if(!cloudUser)return cloudMsg('Masuk terlebih dahulu.');const {data,error}=await cloudClient.from('exams').select('id,title,data,updated_at').order('updated_at',{ascending:false});if(error)return cloudMsg('Gagal mengambil data: '+error.message);let added=0;for(const row of data||[]){const e=row.data;if(!e)continue;e.cloud_id=row.id;const existing=exams.find(x=>x.id===e.id);if(existing){if((e.updated||0)>(existing.updated||0))await store('readwrite',e)}else{await store('readwrite',e);added++}}await refresh();cloudMsg('Sinkronisasi selesai. '+added+' ujian baru ditambahkan; data lokal yang lebih baru tidak ditimpa.')}
+
+document.addEventListener("DOMContentLoaded",cloudInit);
+</script>
+
+</body></html>
