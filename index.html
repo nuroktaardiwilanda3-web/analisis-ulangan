@@ -133,7 +133,7 @@ input[type=file]{color:#80695d}
   </div>
   <div class="nav-group"><button data-view="settings"><span class="ico">⚙</span><span>Pengaturan</span></button></div>
  </nav>
- <div class="sidefoot">Versi 4.0 · Tema CLAY · Penyimpanan lokal<br>Data tersimpan di perangkat ini</div>
+ <div class="sidefoot">Versi 4.1.2 · Tema CLAY · Sinkronisasi cloud<br>Data tersimpan lokal dan disinkronkan saat online</div>
 </aside>
 <main class="main">
  <header class="top"><div><div class="eyebrow">Ruang kerja guru</div><h1 id="page-title">Dashboard</h1></div><div class="topright"><span class="badge">● Mode lokal aktif</span></div></header>
@@ -141,7 +141,7 @@ input[type=file]{color:#80695d}
   <div class="hero"><div><div class="eyebrow" style="color:#f4cf78">Pusat analisis evaluasi</div><h2>Analisis hasil ulangan lebih mudah.</h2><p>Kelola ujian, nilai peserta, dan kualitas butir soal dalam satu tempat.</p></div><button class="btn-gold" onclick="newExam()">Mulai Analisis　→</button></div>
   <div class="cards" id="stats"></div>
   <div class="panel"><div class="panelhead"><h3>Riwayat ujian terbaru</h3><div class="toolbar"><button class="btn-light btn-small" onclick="showView('exams')">Lihat semua</button></div></div><div id="recent"></div></div>
-  <div class="panel" id="cloud-panel"><div class="panelhead"><h3>Penyimpanan cloud (Supabase)</h3><span class="pill" id="cloud-status">Belum masuk</span></div><p class="muted">Masuk dengan email untuk mengakses ujian pribadi dari perangkat lain. Data lokal tetap tersimpan di perangkat ini.</p><div class="toolbar"><input id="cloud-email" type="email" placeholder="Alamat email" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:220px"><button class="btn-primary" onclick="cloudSignIn()">Kirim tautan masuk</button><button class="btn-light" onclick="cloudSignOut()">Keluar</button></div><div class="toolbar" style="margin-top:12px"><button class="btn-light" onclick="cloudUploadLocal()">Kirim ujian lokal ke cloud</button><button class="btn-light" onclick="cloudDownload()">Ambil ujian dari cloud</button></div><div id="cloud-message" class="muted" style="margin-top:8px;font-size:12px"></div></div><div class="notice">💡 Data tetap disimpan di browser ini. Gunakan backup JSON secara berkala.</div>
+  <div class="notice">💡 Data tetap disimpan di browser ini. Gunakan backup JSON secara berkala.</div>
  </section>
  <section id="view-exams" class="view">
   <div class="panel"><div class="panelhead"><div><h3>Daftar dan riwayat ujian</h3><div class="muted" style="font-size:12px">Buka, edit, atau hapus analisis yang tersimpan.</div></div><button class="btn-primary" onclick="newExam()">＋ Buat ujian</button></div><div id="exam-list"></div></div>
@@ -192,10 +192,26 @@ input[type=file]{color:#80695d}
    <div class="notice">⚠️ Pastikan file backup berasal dari aplikasi Analisis Ulangan. Sebaiknya unduh backup terbaru terlebih dahulu sebelum melakukan pemulihan.</div>
    <div class="actions"><button class="btn-gold" onclick="$('restore-file').click()">↑ Pilih File Backup</button><input id="restore-file" type="file" accept=".json,application/json" hidden onchange="restore(this.files[0]).catch(e=>alert('Gagal memulihkan backup: '+e.message))"></div>
   </div>
+  <div id="cloud-settings-slot"><div class="panel" id="cloud-panel"><div class="panelhead"><h3>Penyimpanan cloud (Supabase)</h3><span class="pill" id="cloud-status">Belum masuk</span></div><p class="muted">Masuk dengan email untuk mengakses ujian pribadi dari perangkat lain. Data lokal tetap tersimpan di perangkat ini.</p><div class="toolbar"><input id="cloud-email" type="email" placeholder="Alamat email" style="padding:10px;border:1px solid var(--line);border-radius:9px;min-width:220px"><button class="btn-primary" onclick="cloudSignIn()">Kirim tautan masuk</button><button class="btn-light" onclick="cloudSignOut()">Keluar</button></div><div class="toolbar" style="margin-top:12px"><span class="muted" style="font-size:12px">Sinkronisasi berjalan otomatis setelah Anda masuk.</span></div><div id="cloud-message" class="muted" style="margin-top:8px;font-size:12px"></div><div id="cloud-conflicts" style="margin-top:12px"></div></div></div>
   <div class="notice">🔒 <b>Penyimpanan lokal:</b> data utama tetap tersimpan di browser/perangkat ini. File backup yang diunduh perlu disimpan di tempat aman agar dapat digunakan kembali jika data browser terhapus atau Anda berpindah perangkat.</div>
  </section>
 </main></div>
 
+<div id="cloud-gate" class="cloud-gate" style="display:none" role="dialog" aria-modal="true" aria-labelledby="cloud-gate-title">
+ <div class="cloud-gate-box">
+  <div class="cloud-gate-heading"><div><div class="eyebrow">Selamat datang</div><h2 id="cloud-gate-title">Hubungkan penyimpanan cloud</h2><p class="muted">Masuk untuk mengakses ujian pribadi dari perangkat lain. Anda juga bisa melewati langkah ini dan tetap menggunakan penyimpanan lokal.</p></div></div>
+  <div id="cloud-modal-slot"></div>
+  <div class="cloud-gate-actions"><button class="btn-light" type="button" onclick="cloudSkipGate()">Lewati untuk sementara</button></div>
+ </div>
+</div>
+<style id="cloud-gate-style">
+.cloud-gate{position:fixed;inset:0;z-index:1000;background:rgba(35,24,20,.58);display:flex;align-items:center;justify-content:center;padding:20px;backdrop-filter:blur(3px)}
+.cloud-gate-box{width:min(620px,100%);max-height:90vh;overflow:auto;background:var(--bg,#f7eee5);border:1px solid rgba(255,255,255,.7);border-radius:22px;padding:24px;box-shadow:0 24px 70px rgba(35,24,20,.3)}
+.cloud-gate-heading h2{margin:5px 0 8px;font-size:23px}.cloud-gate-heading p{margin:0 0 16px;line-height:1.6}
+#cloud-modal-slot .panel{margin:0;box-shadow:none;border:1px solid var(--line)}
+.cloud-gate-actions{display:flex;justify-content:flex-end;margin-top:14px}
+@media(max-width:560px){.cloud-gate-box{padding:16px;border-radius:16px}.cloud-gate-heading h2{font-size:20px}}
+</style>
 <div id="import-modal" class="modal-backdrop" style="display:none" role="dialog" aria-modal="true" aria-labelledby="import-title" onclick="if(event.target===this)closeStudentImport()">
  <div class="modal-box">
   <div class="modal-head"><div><div class="eyebrow">Import daftar peserta</div><h3 id="import-title" style="margin:4px 0 0">Pratinjau nama peserta</h3><div id="import-summary" class="muted" style="font-size:12px"></div></div><button class="btn-light" onclick="closeStudentImport()" aria-label="Tutup">✕</button></div>
@@ -530,7 +546,7 @@ function showView(name){
  const target=$('view-'+name);if(target)target.classList.add('active');
  document.querySelectorAll('.nav button[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===name));
  $('page-title').textContent=({dashboard:'Dashboard',exams:'Daftar Ujian',report:'Hasil Analisis',settings:'Pengaturan',grading:'Pengisian Nilai'})[name]||'Dashboard';
- if(name==='dashboard')renderDashboard();if(name==='exams')renderExams();if(name==='report')renderReport();if(name==='grading')v312RenderGrading();
+ if(name==='dashboard')renderDashboard();if(name==='exams')renderExams();if(name==='report')renderReport();if(name==='grading')v312RenderGrading();if(name==='settings')cloudMovePanel('cloud-settings-slot');
 }
 function newExam(){
  current={id:uid(),meta:{},types:JSON.parse(JSON.stringify(TYPES)),options:4,correctScore:1,wrongScore:0,keys:{},students:[],updated:Date.now()};
@@ -743,19 +759,61 @@ function v312Install(){
 document.addEventListener('DOMContentLoaded',v312Install);
 setTimeout(v312Install,0);
 
-// Cloud sync: explicit migration; IndexedDB remains the local source of truth.
+// V4.1 automatic sync. Local IndexedDB remains the source of truth; cloud writes are guarded.
 const CLOUD_URL='https://kjtjrcyakokftxprayny.supabase.co';
 const CLOUD_KEY='sb_publishable_3zh6ZP2Twl1su8apveM3pw_CgDqo8mi';
-let cloudClient=null,cloudUser=null;
+let cloudClient=null,cloudUser=null,cloudSyncBusy=false,cloudSyncQueued=false,cloudInternalWrite=false;
+const cloudOriginalStore=store;
+const cloudBaseKey=()=>`au_sync_base_${cloudUser?.id||'guest'}`;
+const cloudConflictKey=()=>`au_sync_conflicts_seen_${cloudUser?.id||'guest'}`;
+const cloudTombKey=()=>`au_sync_tombstones_${cloudUser?.id||'guest'}`;
+function cloudReadMap(key){try{return JSON.parse(localStorage.getItem(key)||'{}')}catch{return {}}}
+function cloudWriteMap(key,value){localStorage.setItem(key,JSON.stringify(value))}
+function cloudClean(e){const x=JSON.parse(JSON.stringify(e||{}));delete x.cloud_id;return x}
+function cloudEqual(a,b){return JSON.stringify(cloudClean(a))===JSON.stringify(cloudClean(b))}
 function cloudMsg(t){const el=document.getElementById('cloud-message');if(el)el.textContent=t}
-function cloudInit(){if(!window.supabase){cloudMsg('Koneksi library Supabase belum tersedia. Periksa internet.');return}cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY);cloudClient.auth.onAuthStateChange((event,session)=>{cloudUser=session?.user||null;cloudRenderStatus();});cloudClient.auth.getSession().then(({data})=>{cloudUser=data.session?.user||null;cloudRenderStatus()})}
-function cloudRenderStatus(){const el=document.getElementById('cloud-status');if(el)el.textContent=cloudUser?('Masuk: '+cloudUser.email):'Belum masuk'}
-async function cloudSignIn(){if(!cloudClient)return cloudInit();const email=document.getElementById('cloud-email').value.trim();if(!email)return cloudMsg('Masukkan alamat email.');const {error}=await cloudClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});cloudMsg(error?error.message:'Tautan masuk telah dikirim. Periksa email (termasuk folder spam).')}
+function cloudStatus(t){const el=document.getElementById('cloud-status');if(el)el.textContent=t}
+function cloudRenderStatus(){cloudStatus(cloudUser?('Masuk: '+cloudUser.email):'Belum masuk');const mode=document.getElementById('storage-mode-badge');if(mode)mode.textContent=cloudUser?'● Lokal + cloud aktif':'● Mode lokal aktif'}
+function cloudMovePanel(targetId){const panel=document.getElementById('cloud-panel'),slot=document.getElementById(targetId);if(panel&&slot&&panel.parentElement!==slot)slot.appendChild(panel)}
+function cloudOpenGate(){cloudMovePanel('cloud-modal-slot');const gate=document.getElementById('cloud-gate');if(gate)gate.style.display='flex';setTimeout(()=>document.getElementById('cloud-email')?.focus(),100)}
+function cloudCloseGate(){const gate=document.getElementById('cloud-gate');if(gate)gate.style.display='none';cloudMovePanel('cloud-settings-slot')}
+function cloudSkipGate(){cloudCloseGate();cloudMsg('Anda memilih menggunakan penyimpanan lokal untuk sementara. Pengaturan cloud dapat dibuka kembali melalui menu Pengaturan.')}
+function cloudInit(){if(!window.supabase){cloudMsg('Koneksi Supabase belum tersedia. Periksa internet.');cloudOpenGate();return}if(cloudClient)return;cloudClient=window.supabase.createClient(CLOUD_URL,CLOUD_KEY);cloudClient.auth.onAuthStateChange((event,session)=>{cloudUser=session?.user||null;cloudRenderStatus();if(cloudUser){cloudCloseGate();setTimeout(cloudAutoSync,250)}else{cloudCloseGate();cloudMsg('Anda telah keluar.')}});cloudClient.auth.getSession().then(({data,error})=>{if(error){cloudMsg(error.message);cloudOpenGate();return}cloudUser=data.session?.user||null;cloudRenderStatus();if(cloudUser){cloudCloseGate();cloudAutoSync()}else{cloudOpenGate()}})}
+async function cloudSignIn(){if(!cloudClient)cloudInit();if(!cloudClient)return;const email=document.getElementById('cloud-email').value.trim();if(!email)return cloudMsg('Masukkan alamat email.');const {error}=await cloudClient.auth.signInWithOtp({email,options:{emailRedirectTo:location.href.split('#')[0]}});cloudMsg(error?error.message:'Tautan masuk telah dikirim. Periksa email (termasuk folder spam).')}
 async function cloudSignOut(){if(cloudClient)await cloudClient.auth.signOut();cloudUser=null;cloudRenderStatus();cloudMsg('Anda telah keluar.')}
-async function cloudUploadLocal(){if(!cloudUser)return cloudMsg('Masuk terlebih dahulu.');const local=await store('readonly');if(!local.length)return cloudMsg('Belum ada ujian lokal.');let sent=0;for(const e of local){const row={owner_id:cloudUser.id,title:e.meta?.testName||'Ujian',data:e,updated_at:new Date().toISOString()};if(e.cloud_id)row.id=e.cloud_id;const {data,error}=await cloudClient.from('exams').upsert(row,{onConflict:'id'}).select('id').single();if(error)return cloudMsg('Gagal mengirim: '+error.message);if(data?.id&&!e.cloud_id){e.cloud_id=data.id;await store('readwrite',e)}sent++}await refresh();cloudMsg(sent+' ujian lokal berhasil dikirim ke cloud.')}
-async function cloudDownload(){if(!cloudUser)return cloudMsg('Masuk terlebih dahulu.');const {data,error}=await cloudClient.from('exams').select('id,title,data,updated_at').order('updated_at',{ascending:false});if(error)return cloudMsg('Gagal mengambil data: '+error.message);let added=0;for(const row of data||[]){const e=row.data;if(!e)continue;e.cloud_id=row.id;const existing=exams.find(x=>x.id===e.id);if(existing){if((e.updated||0)>(existing.updated||0))await store('readwrite',e)}else{await store('readwrite',e);added++}}await refresh();cloudMsg('Sinkronisasi selesai. '+added+' ujian baru ditambahkan; data lokal yang lebih baru tidak ditimpa.')}
+// Any normal IndexedDB save schedules a debounced sync. Internal reconciliation writes are excluded.
+store=async function(type,data){const result=await cloudOriginalStore(type,data);if(type!=='readonly'&&!cloudInternalWrite&&cloudUser)cloudScheduleSync();return result};
+function cloudScheduleSync(){if(!cloudUser)return;clearTimeout(window.__auCloudSyncTimer);window.__auCloudSyncTimer=setTimeout(()=>cloudAutoSync(),1200)}
+async function cloudRemember(examId,local,remote){const cloudExamId=remote?.id||local?.cloud_id||null;if(cloudExamId){const existing=await cloudClient.from('exam_sync_conflicts').select('id').eq('exam_id',cloudExamId).eq('status','pending').limit(1);if(existing.error)throw existing.error;if(existing.data?.length)return}const saved=await cloudClient.from('exam_sync_conflicts').insert({exam_id:cloudExamId,owner_id:cloudUser.id,local_data:cloudClean(local),cloud_data:remote?.data||{}});if(saved.error)throw saved.error;return saved}
+async function cloudSaveLocal(local,remote){const payload={owner_id:cloudUser.id,title:local.meta?.testName||'Ujian',data:cloudClean(local),updated_at:new Date().toISOString(),deleted_at:null};let q;if(remote){q=await cloudClient.from('exams').update(payload).eq('id',remote.id).eq('updated_at',remote.updated_at).select('id,updated_at').maybeSingle()}else{q=await cloudClient.from('exams').insert(payload).select('id,updated_at').single()}if(q.error)throw q.error;if(remote&&!q.data)return null;local.cloud_id=q.data.id;local.updated=Date.now();cloudInternalWrite=true;try{await cloudOriginalStore('readwrite',local)}finally{cloudInternalWrite=false}return q.data}
+async function cloudAutoSync(){if(!cloudUser||!cloudClient)return;if(cloudSyncBusy){cloudSyncQueued=true;return}cloudSyncBusy=true;cloudStatus('Menyinkronkan…');try{
+ const [{data:remoteRows,error},localRows]=await Promise.all([cloudClient.from('exams').select('id,title,data,updated_at,deleted_at').order('updated_at',{ascending:false}),cloudOriginalStore('readonly')]);if(error)throw error;
+ const remoteByExam=new Map((remoteRows||[]).filter(r=>r.data?.id).map(r=>[r.data.id,r]));const localByExam=new Map(localRows.map(e=>[e.id,e]));const base=cloudReadMap(cloudBaseKey());const tomb=cloudReadMap(cloudTombKey());let pulled=0,pushed=0,conflicts=0;
+ // Apply cloud tombstones first; local tombstones are retained until uploaded.
+ for(const row of remoteRows||[]){const id=row.data?.id;if(!id)continue;if(row.deleted_at){if(localByExam.has(id)){const tx=db.transaction('exams','readwrite');tx.objectStore('exams').delete(id);localByExam.delete(id);tomb[id]=Date.now()}continue}}
+ for(const [id,local] of localByExam){if(local._cloudDeleted)continue;const remote=remoteByExam.get(id);const baseline=base[id];if(!remote){if(tomb[id])continue;const saved=await cloudSaveLocal(local,null);if(saved){base[id]=cloudClean(local);pushed++}continue}
+ if(remote.deleted_at){continue}
+ if(!baseline){if(cloudEqual(local,remote.data)){local.cloud_id=remote.id;base[id]=cloudClean(local);cloudInternalWrite=true;try{await cloudOriginalStore('readwrite',local)}finally{cloudInternalWrite=false}}else{await cloudRemember(id,local,remote);conflicts++}continue}
+ const lc=!cloudEqual(local,baseline),rc=!cloudEqual(remote.data,baseline);
+ if(lc&&rc&&!cloudEqual(local,remote.data)){await cloudRemember(id,local,remote);conflicts++;continue}
+ if(lc&&!rc){const saved=await cloudSaveLocal(local,remote);if(saved){base[id]=cloudClean(local);pushed++}else{await cloudRemember(id,local,remote);conflicts++}}
+ else if(rc&&!lc){const incoming={...remote.data,cloud_id:remote.id};cloudInternalWrite=true;try{await cloudOriginalStore('readwrite',incoming)}finally{cloudInternalWrite=false}base[id]=cloudClean(incoming);pulled++}
+ else {local.cloud_id=remote.id;base[id]=cloudClean(local)}
+ }
+ // Pull cloud-only exams.
+ for(const row of remoteRows||[]){const e=row.data;if(!e?.id||row.deleted_at||localByExam.has(e.id)||tomb[e.id])continue;const incoming={...e,cloud_id:row.id};cloudInternalWrite=true;try{await cloudOriginalStore('readwrite',incoming)}finally{cloudInternalWrite=false}base[e.id]=cloudClean(incoming);pulled++}
+ // Upload local deletion tombstones without physically deleting cloud records.
+ for(const [id,stamp] of Object.entries(tomb)){const local=localByExam.get(id),remote=remoteByExam.get(id);if(remote&&!remote.deleted_at){const {error:delErr}=await cloudClient.from('exams').update({deleted_at:new Date(stamp).toISOString(),updated_at:new Date().toISOString()}).eq('id',remote.id).eq('updated_at',remote.updated_at);if(delErr)throw delErr}}
+ cloudWriteMap(cloudBaseKey(),base);await refresh();await cloudRenderConflicts();cloudStatus('Tersinkron');cloudMsg(`Sinkronisasi otomatis selesai · ${pulled} diambil · ${pushed} dikirim · ${conflicts} konflik perlu ditinjau.`);
+ }catch(e){cloudStatus(navigator.onLine?'Gagal sinkron':'Offline');cloudMsg('Sinkronisasi tertunda: '+(e.message||e));}finally{cloudSyncBusy=false;if(cloudSyncQueued){cloudSyncQueued=false;cloudScheduleSync()}}}
+async function cloudRenderConflicts(){if(!cloudUser||!cloudClient)return;const host=document.getElementById('cloud-conflicts');if(!host)return;const {data,error}=await cloudClient.from('exam_sync_conflicts').select('id,exam_id,local_data,cloud_data,status,created_at,resolved_at').order('created_at',{ascending:false}).limit(20);if(error){host.textContent='Tidak dapat memuat riwayat konflik: '+error.message;return}const rows=data||[];const pending=rows.filter(c=>c.status==='pending');const resolved=rows.filter(c=>c.status==='resolved');host.innerHTML=(pending.length?`<h4 style="margin:10px 0 6px">Konflik perlu ditinjau (${pending.length})</h4>`:'')+pending.map(c=>`<div class="notice" style="margin:8px 0"><b>Perlu memilih versi:</b> ${esc(c.local_data?.meta?.testName||c.cloud_data?.meta?.testName||'Ujian')}<div class="toolbar" style="margin-top:8px"><button class="btn-light btn-small" onclick="cloudResolveConflict('${c.id}','local')">Gunakan versi perangkat ini</button><button class="btn-primary btn-small" onclick="cloudResolveConflict('${c.id}','cloud')">Gunakan versi cloud</button></div></div>`).join('')+(resolved.length?`<details style="margin-top:12px"><summary style="cursor:pointer;font-weight:700">Riwayat konflik selesai (${resolved.length})</summary>${resolved.map(c=>`<div class="notice" style="margin:8px 0;opacity:.85"><b>${esc(c.local_data?.meta?.testName||c.cloud_data?.meta?.testName||'Ujian')}</b><div class="muted" style="font-size:12px;margin-top:4px">Diselesaikan · ${c.resolved_at?new Date(c.resolved_at).toLocaleString('id-ID'):'Waktu tidak tersedia'}</div></div>`).join('')}</details>`:'')||'<div class="muted" style="font-size:12px;margin-top:8px">Belum ada konflik sinkronisasi.</div>'}
+async function cloudResolveConflict(conflictId,choice){const {data,error}=await cloudClient.from('exam_sync_conflicts').select('*').eq('id',conflictId).eq('status','pending').single();if(error)return cloudMsg(error.message);const chosen=choice==='local'?data.local_data:data.cloud_data;const {data:remote,error:re}=await cloudClient.from('exams').select('id,updated_at').eq('id',data.exam_id).single();if(re)return cloudMsg(re.message);const payload={owner_id:cloudUser.id,title:chosen.meta?.testName||'Ujian',data:cloudClean(chosen),updated_at:new Date().toISOString(),deleted_at:null};const {data:updatedRows,error:ue}=await cloudClient.from('exams').update(payload).eq('id',remote.id).eq('updated_at',remote.updated_at).select('id');if(ue)return cloudMsg(ue.message);if(!updatedRows?.length)return cloudMsg('Versi cloud berubah saat konflik sedang diselesaikan. Tidak ada data yang ditimpa; sinkronisasi akan memeriksa ulang.');const {error:ce}=await cloudClient.from('exam_sync_conflicts').update({status:'resolved',resolved_at:new Date().toISOString()}).eq('id',conflictId).eq('status','pending');if(ce)return cloudMsg(ce.message);const {data:latest}=await cloudClient.from('exams').select('data,id').eq('id',remote.id).single();if(latest?.data){const resolved={...latest.data,cloud_id:remote.id};cloudInternalWrite=true;try{await cloudOriginalStore('readwrite',resolved)}finally{cloudInternalWrite=false}const b=cloudReadMap(cloudBaseKey());b[resolved.id]=cloudClean(resolved);cloudWriteMap(cloudBaseKey(),b)}await cloudRenderConflicts();await refresh();cloudMsg('Konflik diselesaikan menggunakan versi '+(choice==='local'?'perangkat ini':'cloud')+'.')}
+// Compatibility names: manual controls from old versions now trigger the safe reconciler.
+async function cloudUploadLocal(){return cloudAutoSync()}async function cloudDownload(){return cloudAutoSync()}
+const oldDeleteExam=deleteExam;deleteExam=async function(id){if(!confirm('Hapus ujian ini? Penghapusan akan disinkronkan ke cloud saat Anda online.'))return;const tomb=cloudReadMap(cloudTombKey());tomb[id]=Date.now();cloudWriteMap(cloudTombKey(),tomb);const tx=db.transaction('exams','readwrite');tx.objectStore('exams').delete(id);tx.oncomplete=()=>{refresh();cloudScheduleSync()}};
+window.addEventListener('online',()=>cloudScheduleSync());document.addEventListener('visibilitychange',()=>{if(!document.hidden)cloudScheduleSync()});
 
-document.addEventListener("DOMContentLoaded",cloudInit);
+document.addEventListener("DOMContentLoaded",()=>{cloudInit();cloudRenderConflicts()});
 </script>
 
 </body></html>
